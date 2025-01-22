@@ -1,0 +1,23 @@
+
+name: Release
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  Release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tools
+        run: |
+          sudo apt update
+          sudo apt install -y pandoc texlive
+          pandoc --version
+          pdflatex --version
+      - name: Build assignment.pdf
+        run: |
+          make -C docs assignment.pdf
+          mv docs/assignment.pdf hw4_${{ env.TAG_NAME }}.pdf
