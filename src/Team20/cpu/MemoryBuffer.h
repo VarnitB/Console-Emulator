@@ -18,6 +18,9 @@ public:
     std::vector<uint8_t> getBytes(size_t start = 0, size_t length = 0) const;
     void writeBytes(size_t start, const std::vector<uint8_t>& data); // NEW FUNCTION
     size_t getBufferSize() const;
+
+    uint32_t readWord(size_t address) const ;
+
 };
 
 #endif // MEMORYBUFFER_H
