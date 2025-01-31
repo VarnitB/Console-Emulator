@@ -6,9 +6,18 @@ CPU::CPU(MemoryBuffer* mem) : memory(mem) {
     }
     registers[29] = 0x6100; // Stack Pointer starts at 0x6100
 
-    // Load the setup() function address from memory at 0x81E0
+    // Load the setup() function address from memory at 0x81E0         NOT SURE IF PC SHOULD BE INITIALIZED TO THE VALUE AT 0x81E0 OR 0x81E0 ITSELF
     programCounter = memory->readWord(0x81E0);
     
+    // Load the setup() function address from memory at 0x81E0
+    programCounter = memory->readWord(0x81E0);
+
+    // If setup address is invalid, reset to 0x8000
+    if (programCounter < 0x8000 || programCounter >= 0x10000) {
+        std::cerr << "Warning: Invalid setup address. Resetting PC to 0x8000.\n";
+        programCounter = 0x8000;
+    }
+
     std::cout << "Program Counter initialized to: 0x" << std::hex << programCounter << "\n";
 }
 
