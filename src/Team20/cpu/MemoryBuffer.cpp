@@ -29,23 +29,14 @@ bool MemoryBuffer::readFile(const std::string& filePath) {
         return false;
     }
 
-    // Ensure buffer is at least 64KB and initialized to zero
-    buffer.resize(0x10000, 0);
+    // Ensure buffer is large enough (64KB)
+    buffer.resize(0x10000, 0); 
 
-    // Load the file starting at address 0x8000
-    file.seekg(0, std::ios::end);
-    size_t fileSize = file.tellg();
-    file.seekg(0, std::ios::beg);
+    // Read the slug file starting at 0x8000
+    file.read(reinterpret_cast<char*>(&buffer[0x8000]), 0x8000);
 
-    if (fileSize > (0x10000 - 0x8000)) {
-        std::cerr << "Error: File is too large to fit in memory!\n";
-        return false;
-    }
-
-    file.read(reinterpret_cast<char*>(&buffer[0x8000]), fileSize);
     file.close();
-
-    std::cout << "File '" << filePath << "' read into memory. Size: " << fileSize << " bytes.\n";
+    std::cout << "File '" << filePath << "' read into memory. Size: " << file.gcount() << " bytes.\n";
     return true;
 }
 

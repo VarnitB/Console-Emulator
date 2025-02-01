@@ -38,16 +38,16 @@ int main() {
     // return 0;
 
 
+    // TESTING INSTRUCTIONS
     MemoryBuffer memory(65536);
     CPU cpu(&memory);
 
     std::string filePath = "hello_world1.slug";
-
     if (memory.readFile(filePath)) {
-        uint32_t setupAddr = memory.readWord(0x81E0);
-        std::cout << "Setup function address (from 0x81E0): 0x" << std::hex << setupAddr << "\n";
+        cpu.setup();
 
-        for (int i = 0; i < 10; i++) { // Run first 10 instructions
+        for (int i = 0; i < 10; i++) {
+            
             cpu.executeInstruction();
         }
     }
