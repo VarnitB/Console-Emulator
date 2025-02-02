@@ -38,15 +38,18 @@ int main() {
     // return 0;
 
 
-    // TESTING INSTRUCTIONS
+
+    // TESTING INSTRUCTIONS: g++ -o program main.cpp MemoryBuffer.cpp CPU.cpp && ./program
     MemoryBuffer memory(65536);
     CPU cpu(&memory);
 
-    std::string filePath = "hello_world1.slug";
+    std::string filePath = "hello_world2.slug";
     if (memory.readFile(filePath)) {
         cpu.setup();
 
-        for (int i = 0; i < 10; i++) {
+        std::cout << std::hex << memory.readWord(0x81f0) << std::endl;
+
+        for (int i = 0; i < 30; i++) {
             
             cpu.executeInstruction();
         }
@@ -54,3 +57,5 @@ int main() {
 
     return 0;
 }
+
+

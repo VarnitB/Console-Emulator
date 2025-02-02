@@ -128,7 +128,7 @@ void CPU::executeNOR(uint8_t reg_a, uint8_t reg_b, uint8_t reg_c) {
 
 void CPU::executeJR(uint8_t reg_a) {
     programCounter = registers[reg_a];
-    std::cout << "executeJR running" << std::endl;
+    std::cout << "executeJR running, reg_a: " << reg_a << std::endl;
 }
 
 void CPU::executeSRL(uint8_t reg_b, uint8_t reg_c) {
