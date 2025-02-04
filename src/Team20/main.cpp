@@ -1,6 +1,10 @@
 #include "bananaConsole.h"
 #include <iostream>
 
+// How to RUN
+// make
+// ./build/banana
+
 int main()
 {
     BananaConsole c("hello_world2.slug");
