@@ -1,30 +1,35 @@
+# Compiler
 CXX = g++
-CXXFLAGS = -Wall -Wextra -std=c++17 -O2
-BUILD_DIR = build
-SRC_DIR = cpu
-SRC = Banana.cpp $(SRC_DIR)/cpu.cpp $(SRC_DIR)/MemoryBuffer.cpp
-OBJ = $(SRC:%.cpp=$(BUILD_DIR)/%.o)
-EXEC = $(BUILD_DIR)/Banana
 
+# Compiler flags
+CXXFLAGS = -Wall -Wextra -std=c++17 -O2
+
+# Directories
+BUILD_DIR = build
+SRC_DIR = .
+
+# Source and Object Files
+SRC = main.cpp bananaMemory.cpp bananaCPU.cpp
+OBJ = $(SRC:%.cpp=$(BUILD_DIR)/%.o)
+EXEC = $(BUILD_DIR)/banana
+
+# Default target
 all: build_dirs $(EXEC)
 
+# Link the final executable
 $(EXEC): $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $(OBJ)
 
-# Compile C++ files in root
+# Compile source files
 $(BUILD_DIR)/%.o: %.cpp | build_dirs
 	$(CXX) $(CXXFLAGS) -I$(SRC_DIR) -c $< -o $@
 
-# Compile C++ files in cpu directory
-$(BUILD_DIR)/cpu/%.o: $(SRC_DIR)/%.cpp | build_dirs
-	$(CXX) $(CXXFLAGS) -I$(SRC_DIR) -c $< -o $@
-
-# Ensure build/ and build/cpu/ exist
+# Ensure build/ directory exists
 build_dirs:
-	mkdir -p $(BUILD_DIR)/cpu
+	mkdir -p $(BUILD_DIR)
 
+# Clean build artifacts
 clean:
 	rm -rf $(BUILD_DIR)
 
-run: $(EXEC)
-	$(EXEC) hws/hello_world1.slug
+# Run the program wi
