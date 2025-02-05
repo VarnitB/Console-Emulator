@@ -50,6 +50,9 @@ void BananaMemory::copyDataToRAM()
 
     // Use memcpy for fast memory copying
     memcpy(&mem_array[ram_data_addr], &mem_array[rom_data_addr], data_size);
+
+    // std::cout << "[DEBUG] FIRST 32 BYTES Memory[] updated to: " << l32(ram_data_addr) << std::endl;
+
 }
 
 
