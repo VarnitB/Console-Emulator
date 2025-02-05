@@ -61,9 +61,9 @@ void BananaCPU::setup()
     // Step 3: Use JAL to jump to setup()
     JAL(0, 0, setup_address / 4); // Execute JAL instruction
 
-    std::cout << "Jumped to setup() at: " << std::hex << setup_address << std::endl;
+    std::cout << "Jumped to setup() at: " << std::hex << "0x" <<  setup_address << std::endl;
 
-    // std::cout << std::hex << pc << std::endl;
+    // std::cout << std::hex << "0x" <<  pc << std::endl;
 
     // Step 4: Execute setup instructions until JR $ra returns to 0x0000
     while (pc != 0x0000)
@@ -84,7 +84,7 @@ void BananaCPU::loop()
     // Step 3: Use JAL to jump to loop()
     JAL(0, 0, loop_address / 4); // Execute JAL to loop()
 
-    std::cout << "Jumped to loop() at: " << std::hex << loop_address << std::endl;
+    std::cout << "Jumped to loop() at: " << std::hex << "0x" <<  loop_address << std::endl;
 
     // Step 4: Continuously execute instructions inside loop
     while (true)
@@ -96,7 +96,7 @@ void BananaCPU::loop()
 void BananaCPU::step()
 {
     uint32_t instruction = console->useMemory().l32(pc);
-    // std::cout << "instr: " << std::hex << instruction << std::endl;
+    // std::cout << "instr: " << std::hex << "0x" <<  instruction << std::endl;
     uint32_t old_pc = pc;
 
     executeInstruction(instruction);
@@ -106,7 +106,8 @@ void BananaCPU::step()
     {
         pc += 4; // Move to next instruction
     }
-    std::cout << "new pc: " << std::hex << pc << "\n" << std::endl;
+    std::cout << "new pc: " << std::hex << "0x" <<  pc << "\n" << std::endl;
+
 
 }
 
@@ -203,7 +204,7 @@ void BananaCPU::S8(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 
     uint32_t address = registers[reg_a] + immediate;
     uint8_t value = registers[reg_b] & 0xFF; // Store lower 8 bits
-    std::cout << "[S8] Storing " << std::hex << (int)value << " at memory address " << std::hex << address << std::endl;
+    std::cout << "[S8] Storing " << std::hex << "0x" <<  (int)value << " at memory address " << std::hex << "0x" <<  address << std::endl;
 
     console->useMemory().write8(address, value);
 }
@@ -211,13 +212,13 @@ void BananaCPU::JAL(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
     registers[31] = pc + 4;
     pc = immediate * 4;
-    std::cout << "[JAL] Jumping to " << std::hex << pc << ", return address set to " << std::hex << registers[31] << std::endl;
+    std::cout << "[JAL] Jumping to " << std::hex << "0x" <<  pc << ", return address set to " << std::hex << "0x" <<  registers[31] << std::endl;
 }
 void BananaCPU::L16(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
     uint32_t address = registers[reg_a] + immediate;
     registers[reg_b] = console->useMemory().l16(address);
-    std::cout << "[L16] Loaded value " << std::hex << registers[reg_b] << " from memory address " << std::hex << address << " into R" << reg_b << std::endl;
+    std::cout << "[L16] Loaded value " << std::hex << "0x" << registers[reg_b] << " from memory address " << std::hex << "0x" <<  address << " into R" << reg_b << std::endl;
 }
 void BananaCPU::BEQ(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
@@ -225,7 +226,7 @@ void BananaCPU::BEQ(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
     if (registers[reg_a] == registers[reg_b])
     {
         pc += 4 + (4 * immediate);
-        std::cout << "[BEQ] Branch taken, jumping to " << std::hex << pc << std::endl;
+        std::cout << "[BEQ] Branch taken, jumping to " << std::hex << "0x" <<  pc << std::endl;
     }
     else
     {
@@ -241,17 +242,15 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
     uint32_t address = registers[reg_a] + immediate;
     registers[reg_b] = console->useMemory().l8u(address) & 0xFF; //
-    std::cout << "[L8U] Loaded value " << std::hex << registers[reg_b] << " from memory address " << std::hex << address << " into R" << reg_b << std::endl;
+    std::cout << "[L8U] Loaded value " << std::hex << "0x" <<  registers[reg_b] << " from memory address " << std::hex << "0x" <<  address << " into R" << reg_b << std::endl;
 }
-
-// 110011 00000 00100 0000000000000000
 void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
     std::cout << "[BNE] Checking if R" << reg_a << " (" << registers[reg_a] << ") != R" << reg_b << " (" << registers[reg_b] << ")" << std::endl;
     if (registers[reg_a] != registers[reg_b])
     {
         pc += 4 + (4 * immediate);
-        std::cout << "[BNE] Branch taken, jumping to " << std::hex << pc << std::endl;
+        std::cout << "[BNE] Branch taken, jumping to " << std::hex << "0x" <<  pc << std::endl;
     }
     else
     {
@@ -261,13 +260,17 @@ void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 void BananaCPU::J(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
     pc = 4 * immediate;
-    std::cout << "[J] Jumping to " << std::hex << pc << std::endl;
+    std::cout << "[J] Jumping to " << std::hex << "0x" <<  pc << std::endl;
 }
+
+// 0b 100110 11111 00000 00000 00000 010011
 void BananaCPU::S16(uint32_t reg_a, uint32_t reg_b, uint32_t immediate)
 {
     uint32_t address = registers[reg_a] + immediate;
     console->useMemory().write16(address, registers[reg_b]);
-    std::cout << "[S16] Storing " << std::hex << registers[reg_b] << " at memory address " << std::hex << address << std::endl;
+    std::cout << "[S16] Storing " << std::hex << "0x" << registers[reg_b] << " at memory address " << std::hex << "0x" <<  address << std::endl;
+    std::cout << "[DEBUG] Memory[" << address << "] updated to: " << console->useMemory().l16(address) << std::endl;
+
 }
 
 // R-type instructions
@@ -289,7 +292,7 @@ void BananaCPU::NOR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shi
 // 2.2.3 JR: PC = R[reg_a]
 void BananaCPU::JR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shift)
 {
-    std::cout << "[JR] Jumping to address in R" << reg_a << " -> " << std::hex << registers[reg_a] << std::endl;
+    std::cout << "[JR] Jumping to address in R" << reg_a << " -> " << std::hex << "0x" <<  registers[reg_a] << std::endl;
     pc = registers[reg_a];
 }
 
@@ -332,9 +335,9 @@ void BananaCPU::SLT(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shi
 void BananaCPU::OR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shift)
 {
     uint32_t result = registers[reg_a] | registers[reg_b];
-    std::cout << "[OR] R" << reg_c << " = R" << reg_a << " (" << std::hex << registers[reg_a]
-              << ") | R" << reg_b << " (" << std::hex << registers[reg_b]
-              << ") -> " << std::hex << result << std::endl;
+    std::cout << "[OR] R" << reg_c << " = R" << reg_a << " (" << std::hex << "0x" <<  registers[reg_a]
+              << ") | R" << reg_b << " (" << std::hex << "0x" <<  registers[reg_b]
+              << ") -> " << std::hex << "0x" <<  result << std::endl;
     registers[reg_c] = result;
 }
 
@@ -343,8 +346,8 @@ void BananaCPU::SRA(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shi
 {
     int32_t signed_value = static_cast<int32_t>(registers[reg_b]);
     int32_t result = signed_value >> shift;
-    std::cout << "[SRA] R" << reg_c << " = R" << reg_b << " (" << std::hex << signed_value
-              << ") >> " << shift << " -> " << std::hex << result << std::endl;
+    std::cout << "[SRA] R" << reg_c << " = R" << reg_b << " (" << std::hex << "0x" <<  signed_value
+              << ") >> " << shift << " -> " << std::hex << "0x" <<  result << std::endl;
     registers[reg_c] = result;
 }
 
@@ -352,8 +355,8 @@ void BananaCPU::SRA(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shi
 void BananaCPU::AND(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c, uint32_t shift)
 {
     uint32_t result = registers[reg_a] & registers[reg_b];
-    std::cout << "[AND] R" << reg_c << " = R" << reg_a << " (" << std::hex << registers[reg_a]
-              << ") & R" << reg_b << " (" << std::hex << registers[reg_b]
-              << ") -> " << std::hex << result << std::endl;
+    std::cout << "[AND] R" << reg_c << " = R" << reg_a << " (" << std::hex << "0x" <<  registers[reg_a]
+              << ") & R" << reg_b << " (" << std::hex << "0x" <<  registers[reg_b]
+              << ") -> " << std::hex << "0x" <<  result << std::endl;
     registers[reg_c] = result;
 }
