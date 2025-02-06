@@ -43,9 +43,9 @@ void BananaMemory::copyDataToRAM()
     uint32_t ram_data_addr = l32(0x81ec); // Program Data Address (RAM)
     uint32_t data_size = l32(0x81f0);     // Data Size
 
-    std::cout << "load rom data addr at: " << std::hex << rom_data_addr << std::endl;
-    std::cout << "program ram data addr at: " << std::hex << ram_data_addr << std::endl;
-    std::cout << "data size: " << std::hex << data_size << std::endl;
+    // std::cout << "load rom data addr at: " << std::hex << rom_data_addr << std::endl;
+    // std::cout << "program ram data addr at: " << std::hex << ram_data_addr << std::endl;
+    // std::cout << "data size: " << std::hex << data_size << std::endl;
 
 
     // Use memcpy for fast memory copying

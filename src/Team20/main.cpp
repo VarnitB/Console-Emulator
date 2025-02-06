@@ -7,7 +7,7 @@
 
 int main()
 {
-    BananaConsole c("hws/hello_world2.slug");
+    BananaConsole c("hws/hello_world3.slug");
     // std::cout << std::hex << c.useMemory().address_to_setup() << std::endl;
     c.useCPU().reset();
     // c.useCPU().setPC(c.useMemory().address_to_setup());
