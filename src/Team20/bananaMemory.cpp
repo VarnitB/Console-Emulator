@@ -33,7 +33,9 @@ BananaMemory::BananaMemory(BananaConsole *console, const std::string &filename)
 
     // Close the file
     file.close();
-    std::cout << "Need to open " << filename << std::endl;
+
+    // console->useLogger().log(LogLevel::INFO, "")
+    // std::cout << "Need to open " << filename << std::endl;
 }
 
 void BananaMemory::copyDataToRAM()

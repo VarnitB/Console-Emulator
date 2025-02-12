@@ -39,7 +39,15 @@ BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000)
 
 void BananaCPU::reset()
 {
+    // console->useLogger().log(LogLevel::INFO, "Info with logger");
+    // console->useLogger().log(LogLevel::WARNING, "Warning with logger");
+    // console->useLogger().log(LogLevel::ERROR, "Error with logger");
+
     pc = 0x8000; // Reset program counter to start address
+
+    // console->useLogger().log(LogLevel::WARNING, "TEsting", "more than one");
+
+
     console->useMemory().copyDataToRAM();
     for (int i = 0; i < 32; i++)
     {
