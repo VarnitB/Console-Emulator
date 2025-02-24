@@ -44,7 +44,7 @@ CXXFLAGS = -Wall -Wextra -std=c++17 -O2
 
 # Directories
 BUILD_DIR = build
-SRC_DIR = src
+SRC_DIR = source_files
 
 # Source and Object Files
 SRC = $(wildcard $(SRC_DIR)/*.cpp)
