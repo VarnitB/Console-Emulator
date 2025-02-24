@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <functional>
 
+#define NUM_REGISTERS 32
 
 class BananaConsole;
 
@@ -13,7 +14,7 @@ class BananaCPU {
 private:
     BananaConsole *console;
     uint16_t pc;
-    uint16_t registers[32];
+    uint16_t registers[NUM_REGISTERS];
 
     void executeInstruction(uint32_t instruction);
     void execIType(uint32_t instruction);
@@ -58,5 +59,4 @@ public:
 
     void reset();
     void step(); // Execute one instruction
-    void run(); // Execute continuously until halted
 };

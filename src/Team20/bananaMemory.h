@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 
+#define MEM_ARRAY_SIZE 0x10000
 
 class BananaConsole;
 
@@ -10,7 +11,7 @@ class BananaMemory {
 private:
     BananaConsole *console;
     // std::unique_ptr<char[]> contents_;
-    uint8_t mem_array[0x10000];
+    uint8_t mem_array[MEM_ARRAY_SIZE];
  
 public:
     BananaMemory(BananaConsole *console, const std::string &filename);

@@ -6,35 +6,69 @@
 #include <unordered_map>
 #include <functional>
 
+#define NUM_REGISTERS 32
+#define PC_START_ADDR 0x8000
+#define STACK_POINTER_START_ADDR 0x6100
+#define SETUP_POINTER_ADDR 0x81E0
+#define LOOP_POINTER_ADDR 0x81E4
+#define RTYPE_OPCODE 38
+
+enum iTypeOpcode {
+    S8 = 0,
+    JAL = 19,
+    L16 = 36,
+    BEQ = 37,
+    ADDI = 51,
+    L8U = 52,
+    BNE = 58,
+    J = 59,
+    S16 = 61
+};
+
+enum rTypeFunc {
+    XOR = 0,
+    NOR = 3,
+    JR = 19,
+    SRL = 31,
+    SLL = 36,
+    ADD = 38,
+    SUB = 41,
+    SLT = 49,
+    OR = 60,
+    SRA = 62,
+    AND = 63
+};
+
+
 BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000)
 {
     // Initialize registers to zero
-    for (int i = 0; i < 32; i++)
+    for (int i = 0; i < NUM_REGISTERS; i++)
     {
         registers[i] = 0;
     }
 
-    iTypeOpTable.insert(std::make_pair(0, &BananaCPU::S8));
-    iTypeOpTable.insert(std::make_pair(19, &BananaCPU::JAL));
-    iTypeOpTable.insert(std::make_pair(36, &BananaCPU::L16));
-    iTypeOpTable.insert(std::make_pair(37, &BananaCPU::BEQ));
-    iTypeOpTable.insert(std::make_pair(51, &BananaCPU::ADDI));
-    iTypeOpTable.insert(std::make_pair(52, &BananaCPU::L8U));
-    iTypeOpTable.insert(std::make_pair(58, &BananaCPU::BNE));
-    iTypeOpTable.insert(std::make_pair(59, &BananaCPU::J));
-    iTypeOpTable.insert(std::make_pair(61, &BananaCPU::S16));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::S8, &BananaCPU::S8));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::JAL, &BananaCPU::JAL));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::L16, &BananaCPU::L16));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::BEQ, &BananaCPU::BEQ));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::ADDI, &BananaCPU::ADDI));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::L8U, &BananaCPU::L8U));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::BNE, &BananaCPU::BNE));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::J, &BananaCPU::J));
+    iTypeOpTable.insert(std::make_pair(iTypeOpcode::S16, &BananaCPU::S16));
 
-    rTypeOpTable.insert(std::make_pair(0, &BananaCPU::XOR));  // Exclusive Or
-    rTypeOpTable.insert(std::make_pair(3, &BananaCPU::NOR));  // Nor
-    rTypeOpTable.insert(std::make_pair(19, &BananaCPU::JR));  // Jump Register
-    rTypeOpTable.insert(std::make_pair(31, &BananaCPU::SRL)); // Shift Right Logical
-    rTypeOpTable.insert(std::make_pair(36, &BananaCPU::SLL)); // Shift Left Logical
-    rTypeOpTable.insert(std::make_pair(38, &BananaCPU::ADD)); // Add
-    rTypeOpTable.insert(std::make_pair(41, &BananaCPU::SUB)); // Subtract
-    rTypeOpTable.insert(std::make_pair(49, &BananaCPU::SLT)); // Set Less Than
-    rTypeOpTable.insert(std::make_pair(60, &BananaCPU::OR));  // Or
-    rTypeOpTable.insert(std::make_pair(62, &BananaCPU::SRA)); // Shift Right Arithmetic
-    rTypeOpTable.insert(std::make_pair(63, &BananaCPU::AND)); // And
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::XOR, &BananaCPU::XOR));  // Exclusive Or
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::NOR, &BananaCPU::NOR));  // Nor
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::JR, &BananaCPU::JR));  // Jump Register
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::SRL, &BananaCPU::SRL)); // Shift Right Logical
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::SLL, &BananaCPU::SLL)); // Shift Left Logical
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::ADD, &BananaCPU::ADD)); // Add
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::SUB, &BananaCPU::SUB)); // Subtract
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::SLT, &BananaCPU::SLT)); // Set Less Than
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::OR, &BananaCPU::OR));  // Or
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::SRA, &BananaCPU::SRA)); // Shift Right Arithmetic
+    rTypeOpTable.insert(std::make_pair(rTypeFunc::AND, &BananaCPU::AND)); // And
 }
 
 void BananaCPU::reset()
@@ -43,17 +77,17 @@ void BananaCPU::reset()
     // console->useLogger().log(LogLevel::WARNING, "Warning with logger");
     // console->useLogger().log(LogLevel::ERROR, "Error with logger");
 
-    pc = 0x8000; // Reset program counter to start address
+    pc = PC_START_ADDR; // Reset program counter to start address
 
     // console->useLogger().log(LogLevel::WARNING, "TEsting", "more than one");
 
 
     console->useMemory().copyDataToRAM();
-    for (int i = 0; i < 32; i++)
+    for (int i = 0; i < NUM_REGISTERS; i++)
     {
         registers[i] = 0;
     }
-    registers[29] = 0x6100;
+    registers[29] = STACK_POINTER_START_ADDR;
     setup();
     while (true) {
         loop();
@@ -62,18 +96,13 @@ void BananaCPU::reset()
 
 void BananaCPU::setup()
 {
-    uint32_t setup_address = console->useMemory().l32(0x81E0);
+    uint32_t setup_address = console->useMemory().l32(SETUP_POINTER_ADDR);
 
     // Step 2: Set PC to 0xFFFC before calling setup
     pc = 0xFFFC;
-    // std::cout << "Running setup: PC set to 0xFFFC\n";
 
     // Step 3: Use JAL to jump to setup()
     JAL(0, 0, setup_address / 4); // Execute JAL instruction
-
-    // std::cout << "Jumped to setup() at: " << std::hex << "0x" <<  setup_address << std::endl;
-
-    // std::cout << std::hex << "0x" <<  pc << std::endl;
 
     // Step 4: Execute setup instructions until JR $ra returns to 0x0000
     while (pc != 0x0000)
@@ -85,16 +114,14 @@ void BananaCPU::setup()
 void BananaCPU::loop()
 {
     // Step 1: Load loop address from memory at 0x81E4
-    uint32_t loop_address = console->useMemory().l32(0x81E4);
+    uint32_t loop_address = console->useMemory().l32(LOOP_POINTER_ADDR);
 
     // Step 2: Set PC to 0xFFFC before calling loop
     pc = 0xFFFC;
-    // std::cout << "Starting game loop: PC set to 0xFFFC\n";
 
     // Step 3: Use JAL to jump to loop()
     JAL(0, 0, loop_address / 4); // Execute JAL to loop()
 
-    // std::cout << "Jumped to loop() at: " << std::hex << "0x" <<  loop_address << std::endl;
 
     // Step 4: Continuously execute instructions inside loop
     while (pc != 0x0000)
@@ -103,6 +130,7 @@ void BananaCPU::loop()
     }
 
     // check if register 29 has reset to initial value
+
 }
 
 void BananaCPU::step()
@@ -123,23 +151,16 @@ void BananaCPU::step()
 
 }
 
-void BananaCPU::run()
-{
-    while (true)
-    {
-        step();
-    }
-}
 
 void BananaCPU::executeInstruction(uint32_t instruction)
 {
-    if (pc < 0x8000)
+    if (pc < PC_START_ADDR)
     {
         std::cerr << "PC GOT OUT OF RANGE (LESS THAN 0x8000)" << std::endl;
     }
     uint32_t opcode = (instruction >> 26) & 0x3F;
 
-    if (opcode == 38)
+    if (opcode == RTYPE_OPCODE)
     {
         // Execute R-type
         // std::cout << "Rtype" << std::endl;

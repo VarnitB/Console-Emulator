@@ -10,6 +10,7 @@
 #define ROM_DATA_ADDR 0x81e8
 #define RAM_DATA_ADDR 0x81ec
 #define DATA_SIZE_ADDR 0x81f0
+#define STDIN_ADDR 0x7100
 #define STDOUT_ADDR 0x7110
 #define STDERR_ADDR 0x7120
 #define STOP_ADDR 0x7200
@@ -76,7 +77,7 @@ uint8_t BananaMemory::l8u(uint16_t load_address) const
     {
         // get controller data
     }
-    else if (load_address == 0x7100)
+    else if (load_address == STDIN_ADDR)
     {
         out = getchar();
     }
