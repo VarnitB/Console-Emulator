@@ -1,4 +1,4 @@
-name: Run Test HW
+name: Run Hello World Tests
 on:
   push:
   pull_request:
@@ -13,11 +13,11 @@ jobs:
           sudo apt update
           sudo apt install -y cmake
           cmake --version
-      - name: Build hello_world example
+      - name: Test Hello Worlds
         run: |
           cd src/Team20
           make
           cd tests
-          ./run_test.sh ./hello_world1 ../build/banana hws/hello_world1.slug
-          ./run_test.sh ./hello_world2 ../build/banana hws/hello_world2.slug
-          ./run_test.sh ./hello_world3 ../build/banana hws/hello_world3.slug
+          sh ./run_test.sh ./hello_world1 ../build/banana hws/hello_world1.slug
+          sh ./run_test.sh ./hello_world2 ../build/banana hws/hello_world2.slug
+          sh ./run_test.sh ./hello_world3 ../build/banana hws/hello_world3.slug
