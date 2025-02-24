@@ -5,9 +5,20 @@
 #include <fstream>
 #include <iostream>
 
+#define RAM_ADDR 0x7000
+#define MAX_RAM_SIZE 0x7000
+#define ROM_DATA_ADDR 0x81e8
+#define RAM_DATA_ADDR 0x81ec
+#define DATA_SIZE_ADDR 0x81f0
+#define STDOUT_ADDR 0x7110
+#define STDERR_ADDR 0x7120
+#define STOP_ADDR 0x7200
+
+
+
 BananaMemory::BananaMemory(BananaConsole *console, const std::string &filename)
 {
-    memset(mem_array, 0, 0x7000); // set ram to all zeros
+    memset(mem_array, 0, RAM_ADDR); // set ram to all zeros
     // Open the file
     std::ifstream file(filename, std::ios::binary | std::ios::ate);
 
@@ -40,10 +51,10 @@ BananaMemory::BananaMemory(BananaConsole *console, const std::string &filename)
 
 void BananaMemory::copyDataToRAM()
 {
-    memset(mem_array, 0, 0x7000); 
-    uint32_t rom_data_addr = l32(0x81e8); // Load Data Address (ROM)
-    uint32_t ram_data_addr = l32(0x81ec); // Program Data Address (RAM)
-    uint32_t data_size = l32(0x81f0);     // Data Size
+    memset(mem_array, 0, MAX_RAM_SIZE); 
+    uint32_t rom_data_addr = l32(ROM_DATA_ADDR); // Load Data Address (ROM)
+    uint32_t ram_data_addr = l32(RAM_DATA_ADDR); // Program Data Address (RAM)
+    uint32_t data_size = l32(DATA_SIZE_ADDR);     // Data Size
 
     // std::cout << "load rom data addr at: " << std::hex << rom_data_addr << std::endl;
     // std::cout << "program ram data addr at: " << std::hex << ram_data_addr << std::endl;
@@ -102,18 +113,18 @@ uint32_t BananaMemory::l32(uint16_t load_address) const
 
 void BananaMemory::write8(uint16_t address, uint8_t value)
 {
-    if (address == 0x7110)
+    if (address == STDOUT_ADDR)
     {
         // std::cout << "stdout accessed" << std::endl;
         // stdout
         std::cout << value;
     }
-    else if (address == 0x7120)
+    else if (address == STDERR_ADDR)
     {
         // stderr
         std::cerr << value;
     }
-    else if (address == 0x7200)
+    else if (address == STOP_ADDR)
     {
         // STOP
         exit(1);
