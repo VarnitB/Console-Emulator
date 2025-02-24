@@ -15,9 +15,8 @@ jobs:
           cmake --version
       - name: Build hello_world example
         run: |
-          cd src/Team20
+          mkdir build
+          cd build
+          cmake ..
           make
-          cd tests
-          ./run_test.sh ./hello_world1 ../build/Banana hws/hello_world1.slug
-          ./run_test.sh ./hello_world2 ../build/Banana hws/hello_world2.slug
-          ./run_test.sh ./hello_world3 ../build/Banana hws/hello_world3.slug
+          ./hello_world
