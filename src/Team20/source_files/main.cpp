@@ -1,17 +1,21 @@
-#include "bananaConsole.h"
 #include <iostream>
+
+#include "bananaConsole.h"
 
 // How to RUN
 // make
 // ./build/banana
 
-int main()
-{
-    BananaConsole c("hws/hello_world3.slug");
-    // std::cout << std::hex << c.useMemory().address_to_setup() << std::endl;
-    // c.useLogger().configureLogging(true, LogLevel::INFO);
-    c.useCPU().reset();
-    
+int main(int argc, char* argv[]) {
+  if (argc < 2) {
+    std::cerr << "Usage: " << argv[0] << " <path_to_slug_file>" << std::endl;
+    return 1;
+  }
 
-    return 0;
+  std::string filePath = argv[1];
+
+  BananaConsole c(filePath);
+  c.useCPU().reset();
+
+  return 0;
 }
