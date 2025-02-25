@@ -60,6 +60,7 @@ uint8_t BananaMemory::l8u(uint16_t load_address) const {
   uint8_t out = 0;
   if (load_address == 0x7000) {
     // get controller data
+    out = console->useCPU().getControllerState();
   } else if (load_address == STDIN_ADDR) {
     out = getchar();
   } else {
