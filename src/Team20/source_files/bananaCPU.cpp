@@ -5,39 +5,7 @@
 #include <unordered_map>
 
 #include "bananaConsole.h"
-
-#define NUM_REGISTERS 32
-#define PC_START_ADDR 0x8000
-#define STACK_POINTER_START_ADDR 0x6100
-#define SETUP_POINTER_ADDR 0x81E0
-#define LOOP_POINTER_ADDR 0x81E4
-#define RTYPE_OPCODE 38
-
-enum iTypeOpcode {
-  S8 = 0,
-  JAL = 19,
-  L16 = 36,
-  BEQ = 37,
-  ADDI = 51,
-  L8U = 52,
-  BNE = 58,
-  J = 59,
-  S16 = 61
-};
-
-enum rTypeFunc {
-  XOR = 0,
-  NOR = 3,
-  JR = 19,
-  SRL = 31,
-  SLL = 36,
-  ADD = 38,
-  SUB = 41,
-  SLT = 49,
-  OR = 60,
-  SRA = 62,
-  AND = 63
-};
+#include "common.h"
 
 BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
   // Initialize registers to zero
@@ -88,7 +56,7 @@ void BananaCPU::reset() {
   for (int i = 0; i < NUM_REGISTERS; i++) {
     registers[i] = 0;
   }
-  registers[29] = STACK_POINTER_START_ADDR;
+  registers[CPU_REG_STACK_POINTER] = STACK_POINTER_START_ADDR;
   setup();
   while (true) {
     loop();
@@ -99,13 +67,13 @@ void BananaCPU::setup() {
   uint32_t setup_address = console->useMemory().l32(SETUP_POINTER_ADDR);
 
   // Step 2: Set PC to 0xFFFC before calling setup
-  pc = 0xFFFC;
+  pc = CPU_REG_PROGRAM_COUNTER;
 
   // Step 3: Use JAL to jump to setup()
   JAL(0, 0, setup_address / 4);  // Execute JAL instruction
 
   // Step 4: Execute setup instructions until JR $ra returns to 0x0000
-  while (pc != 0x0000) {
+  while (pc != CPU_PROGRAM_COUNTER_MIN) {
     step();
   }
 }

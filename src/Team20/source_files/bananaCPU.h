@@ -5,7 +5,7 @@
 #include <string>
 #include <unordered_map>
 
-#define NUM_REGISTERS 32
+#include "common.h"
 
 class BananaConsole;
 

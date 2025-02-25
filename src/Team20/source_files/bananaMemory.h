@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 
-#define MEM_ARRAY_SIZE 0x10000
+#include "common.h"
 
 class BananaConsole;
 

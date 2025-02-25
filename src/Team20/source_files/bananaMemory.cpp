@@ -4,17 +4,8 @@
 #include <iostream>
 
 #include "bananaConsole.h"
+#include "common.h"
 #include "string.h"
-
-#define RAM_ADDR 0x7000
-#define MAX_RAM_SIZE 0x7000
-#define ROM_DATA_ADDR 0x81e8
-#define RAM_DATA_ADDR 0x81ec
-#define DATA_SIZE_ADDR 0x81f0
-#define STDIN_ADDR 0x7100
-#define STDOUT_ADDR 0x7110
-#define STDERR_ADDR 0x7120
-#define STOP_ADDR 0x7200
 
 BananaMemory::BananaMemory(BananaConsole *console,
                            const std::string &filename) {
