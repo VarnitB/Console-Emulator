@@ -3,6 +3,8 @@
 #include <functional>
 #include <iostream>
 #include <unordered_map>
+#include <thread>
+#include <chrono>
 
 #include "bananaConsole.h"
 #include "common.h"
@@ -45,21 +47,32 @@ BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
 }
 
 void BananaCPU::reset() {
-  // console->useLogger().log(LogLevel::INFO, "Info with logger");
-  // console->useLogger().log(LogLevel::WARNING, "Warning with logger");
-  // console->useLogger().log(LogLevel::ERROR, "Error with logger");
+    std::cout << "Resetting CPU..." << std::endl;
+    
+    // Initialize registers
+    for (int i = 0; i < NUM_REGISTERS; i++) {
+        registers[i] = 0;
+    }
+    
+    // Set stack pointer
+    registers[CPU_REG_STACK_POINTER] = STACK_POINTER_START_ADDR;
+    
+    // Set program counter to start address
+    pc = PC_START_ADDR;
+    std::cout << "PC initialized to: 0x" << std::hex << pc << std::dec << std::endl;
 
-  pc = PC_START_ADDR;  // Reset program counter to start address
+    try {
+        // Copy program data to RAM
+        console->useMemory().copyDataToRAM();
+        std::cout << "Program data copied to RAM" << std::endl;
 
-  // console->useLogger().log(LogLevel::WARNING, "TEsting", "more than one");
-
-  console->useMemory().copyDataToRAM();
-  for (int i = 0; i < NUM_REGISTERS; i++) {
-    registers[i] = 0;
-  }
-  registers[CPU_REG_STACK_POINTER] = STACK_POINTER_START_ADDR;
-  setup();
-  // The main loop is now handled in main.cpp
+        // Call setup
+        setup();
+        std::cout << "Setup completed" << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << "Error in reset: " << e.what() << std::endl;
+        throw;
+    }
 }
 
 void BananaCPU::setup() {
@@ -159,19 +172,26 @@ void BananaCPU::execRType(uint32_t instruction) {
 }
 
 void BananaCPU::execIType(uint32_t instruction) {
-  uint8_t reg_a = (instruction >> 21) & 0x1F;  // Bits 25-21
-  uint8_t reg_b = (instruction >> 16) & 0x1F;  // Bits 20-16
-  uint16_t immediate = instruction & 0xFFFF;   // Bits 15-0
-  uint8_t op = (instruction >> 26) & 0x3F;     // Bits 31-26
+    uint8_t reg_a = (instruction >> 21) & 0x1F;    // Bits 25-21
+    uint8_t reg_b = (instruction >> 16) & 0x1F;    // Bits 20-16
+    uint16_t immediate = instruction & 0xFFFF;     // Bits 15-0
+    uint8_t op = (instruction >> 26) & 0x3F;       // Bits 31-26
 
-  // Find the function in the table
-  auto it = iTypeOpTable.find(op);
-  if (it != iTypeOpTable.end()) {
-    // Call the function
-    (this->*(it->second))(reg_a, reg_b, immediate);
-  } else {
-    std::cout << "Unknown I-type opcode: " << static_cast<int>(op) << std::endl;
-  }
+    std::cout << "I-Type instruction - Op: 0x" << std::hex << static_cast<int>(op) 
+              << " RegA: " << static_cast<int>(reg_a)
+              << " RegB: " << static_cast<int>(reg_b)
+              << " Imm: 0x" << immediate << std::dec << std::endl;
+
+    // Find the function in the table
+    auto it = iTypeOpTable.find(op);
+    if (it != iTypeOpTable.end()) {
+        // Call the function
+        (this->*(it->second))(reg_a, reg_b, immediate);
+    } else {
+        std::cerr << "Unimplemented I-type opcode: 0x" << std::hex << static_cast<int>(op) << std::dec << std::endl;
+        // Don't throw, just skip unimplemented instructions
+        pc += 4;
+    }
 }
 
 // I-type instructions
@@ -280,8 +300,8 @@ void BananaCPU::JR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
 void BananaCPU::SRL(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = static_cast<uint32_t>(registers[reg_b]) >> shift;
-  // std::cout << "[SRL] R" << reg_c << " = R" << reg_b << " >> " << shift << "
-  // -> " << registers[reg_c] << std::endl;
+  // std::cout << "[SRL] R" << reg_c << " = R" << reg_b << " >> " << shift <<
+  // " -> " << registers[reg_c] << std::endl;
 }
 
 // 2.2.5 SLL: R[reg_c] = R[reg_b] << shift_value
