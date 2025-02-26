@@ -65,55 +65,52 @@ void BananaCPU::reset() {
 void BananaCPU::setup() {
   uint32_t setup_address = console->useMemory().l32(SETUP_POINTER_ADDR);
 
-  // Step 2: Set PC to 0xFFFC before calling setup
-  pc = CPU_REG_PROGRAM_COUNTER;
+  pc = CPU_REG_PROGRAM_COUNTER;  // Set to 0xFFFC
+  JAL(0, 0, setup_address / 4);  // Jump to setup()
 
-  // Step 3: Use JAL to jump to setup()
-  JAL(0, 0, setup_address / 4);  // Execute JAL instruction
-
-  // Step 4: Execute setup instructions until JR $ra returns to 0x0000
-  while (pc != CPU_PROGRAM_COUNTER_MIN) {
+  // Execute setup instructions until PC returns to 0
+  while (pc != 0) {
     step();
   }
 }
 
 void BananaCPU::loop() {
-  // Step 1: Load loop address from memory at 0x81E4
   uint32_t loop_address = console->useMemory().l32(LOOP_POINTER_ADDR);
 
-  // Step 2: Set PC to 0xFFFC before calling loop
-  pc = 0xFFFC;
+  pc = CPU_REG_PROGRAM_COUNTER;  // Set to 0xFFFC
+  JAL(0, 0, loop_address / 4);   // Jump to loop()
 
-  // Step 3: Use JAL to jump to loop()
-  JAL(0, 0, loop_address / 4);  // Execute JAL to loop()
-
-  // Step 4: Continuously execute instructions inside loop
-  while (pc != 0x0000) {
+  // Execute loop instructions until PC returns to 0
+  while (pc != 0) {
     step();
   }
-
-  // check if register 29 has reset to initial value
 }
 
 void BananaCPU::step() {
-  // Add a safety check to prevent PC from going below 0x8000
-  if (pc < PC_START_ADDR) {
-    std::cerr << "PC GOT OUT OF RANGE (LESS THAN 0x8000), resetting to 0x8000" << std::endl;
+  // Don't treat PC=0 as an error since it indicates OS mode
+  // Only check for invalid addresses between 0x1-0x7FFF
+  if (pc > 0 && pc < PC_START_ADDR) {
+    std::cerr << "PC in invalid range (0x1-0x7FFF), resetting to 0x8000"
+              << std::endl;
     pc = PC_START_ADDR;
     return;
   }
 
+  // If PC is 0, we're in OS mode - no instruction execution needed
+  if (pc == 0) {
+    return;
+  }
+
   uint32_t instruction = console->useMemory().l32(pc);
-  // std::cout << "instr: " << std::hex << "0x" <<  instruction << std::endl;
   uint32_t old_pc = pc;
 
   executeInstruction(instruction);
 
   // Only increment PC if it wasn't changed by a branch or jump
-  if (pc >= 0x8000 && pc == old_pc) {
-    pc += 4;  // Move to next instruction
+  // and we're not in OS mode
+  if (pc != 0 && pc == old_pc) {
+    pc += 4;
   }
-  // std::cout << "new pc: " << std::hex << "0x" <<  pc << "\n" << std::endl;
 }
 
 void BananaCPU::executeInstruction(uint32_t instruction) {
@@ -162,10 +159,10 @@ void BananaCPU::execRType(uint32_t instruction) {
 }
 
 void BananaCPU::execIType(uint32_t instruction) {
-  uint8_t reg_a = (instruction >> 21) & 0x1F;    // Bits 25-21
-  uint8_t reg_b = (instruction >> 16) & 0x1F;    // Bits 20-16
-  uint16_t immediate = instruction & 0xFFFF;     // Bits 15-0
-  uint8_t op = (instruction >> 26) & 0x3F;       // Bits 31-26
+  uint8_t reg_a = (instruction >> 21) & 0x1F;  // Bits 25-21
+  uint8_t reg_b = (instruction >> 16) & 0x1F;  // Bits 20-16
+  uint16_t immediate = instruction & 0xFFFF;   // Bits 15-0
+  uint8_t op = (instruction >> 26) & 0x3F;     // Bits 31-26
 
   // Find the function in the table
   auto it = iTypeOpTable.find(op);
@@ -238,7 +235,7 @@ void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
 void BananaCPU::J(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   (void)reg_a;  // Unused parameter
   (void)reg_b;  // Unused parameter
-  
+
   // Jump to the target address
   pc = (pc & 0xF0000000) | (immediate << 2);
   pc -= 4;  // Compensate for the pc += 4 in step()
@@ -354,9 +351,7 @@ void BananaCPU::AND(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
   registers[reg_c] = result;
 }
 
-uint8_t BananaCPU::getControllerState() const {
-  return controller.getState();
-}
+uint8_t BananaCPU::getControllerState() const { return controller.getState(); }
 
 bool BananaCPU::processEvents() {
   SDL_Event event;
