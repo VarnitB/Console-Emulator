@@ -5,39 +5,8 @@
 #include <unordered_map>
 
 #include "bananaConsole.h"
-
-#define NUM_REGISTERS 32
-#define PC_START_ADDR 0x8000
-#define STACK_POINTER_START_ADDR 0x6100
-#define SETUP_POINTER_ADDR 0x81E0
-#define LOOP_POINTER_ADDR 0x81E4
-#define RTYPE_OPCODE 38
-
-enum iTypeOpcode {
-  S8 = 0,
-  JAL = 19,
-  L16 = 36,
-  BEQ = 37,
-  ADDI = 51,
-  L8U = 52,
-  BNE = 58,
-  J = 59,
-  S16 = 61
-};
-
-enum rTypeFunc {
-  XOR = 0,
-  NOR = 3,
-  JR = 19,
-  SRL = 31,
-  SLL = 36,
-  ADD = 38,
-  SUB = 41,
-  SLT = 49,
-  OR = 60,
-  SRA = 62,
-  AND = 63
-};
+#include "common.h"
+#include "gpu/bananaGPU.h"
 
 BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
   // Initialize registers to zero
@@ -88,24 +57,22 @@ void BananaCPU::reset() {
   for (int i = 0; i < NUM_REGISTERS; i++) {
     registers[i] = 0;
   }
-  registers[29] = STACK_POINTER_START_ADDR;
+  registers[CPU_REG_STACK_POINTER] = STACK_POINTER_START_ADDR;
   setup();
-  while (true) {
-    loop();
-  }
+  // The main loop is now handled in main.cpp
 }
 
 void BananaCPU::setup() {
   uint32_t setup_address = console->useMemory().l32(SETUP_POINTER_ADDR);
 
   // Step 2: Set PC to 0xFFFC before calling setup
-  pc = 0xFFFC;
+  pc = CPU_REG_PROGRAM_COUNTER;
 
   // Step 3: Use JAL to jump to setup()
   JAL(0, 0, setup_address / 4);  // Execute JAL instruction
 
   // Step 4: Execute setup instructions until JR $ra returns to 0x0000
-  while (pc != 0x0000) {
+  while (pc != CPU_PROGRAM_COUNTER_MIN) {
     step();
   }
 }
@@ -129,6 +96,13 @@ void BananaCPU::loop() {
 }
 
 void BananaCPU::step() {
+  // Add a safety check to prevent PC from going below 0x8000
+  if (pc < PC_START_ADDR) {
+    std::cerr << "PC GOT OUT OF RANGE (LESS THAN 0x8000), resetting to 0x8000" << std::endl;
+    pc = PC_START_ADDR;
+    return;
+  }
+
   uint32_t instruction = console->useMemory().l32(pc);
   // std::cout << "instr: " << std::hex << "0x" <<  instruction << std::endl;
   uint32_t old_pc = pc;
@@ -143,9 +117,10 @@ void BananaCPU::step() {
 }
 
 void BananaCPU::executeInstruction(uint32_t instruction) {
-  if (pc < PC_START_ADDR) {
-    std::cerr << "PC GOT OUT OF RANGE (LESS THAN 0x8000)" << std::endl;
-  }
+  // We now handle this check in the step function
+  // if (pc < PC_START_ADDR) {
+  //   std::cerr << "PC GOT OUT OF RANGE (LESS THAN 0x8000)" << std::endl;
+  // }
   uint32_t opcode = (instruction >> 26) & 0x3F;
 
   if (opcode == RTYPE_OPCODE) {
@@ -187,23 +162,18 @@ void BananaCPU::execRType(uint32_t instruction) {
 }
 
 void BananaCPU::execIType(uint32_t instruction) {
-  uint32_t opcode = (instruction >> 26) & 0x3F;  // Bits 31-26
-  uint32_t reg_a = (instruction >> 21) & 0x1F;   // Bits 25-21
-  uint32_t reg_b = (instruction >> 16) & 0x1F;   // Bits 20-16
-  uint32_t immediate = instruction & 0xFFFF;     // Bits 15-0
+  uint8_t reg_a = (instruction >> 21) & 0x1F;    // Bits 25-21
+  uint8_t reg_b = (instruction >> 16) & 0x1F;    // Bits 20-16
+  uint16_t immediate = instruction & 0xFFFF;     // Bits 15-0
+  uint8_t op = (instruction >> 26) & 0x3F;       // Bits 31-26
 
-  // std::cout << "Opcode: " << std::dec << static_cast<int>(opcode) << "\n";
-  // std::cout << "Reg A: " << std::dec << static_cast<int>(reg_a) << "\n";
-  // std::cout << "Reg B: " << std::dec << static_cast<int>(reg_b) << "\n";
-  // std::cout << "Imm: " << std::dec << static_cast<int>(immediate) << "\n";
-
-  // Lookup opcode in the instruction table
-  auto it = iTypeOpTable.find(opcode);
+  // Find the function in the table
+  auto it = iTypeOpTable.find(op);
   if (it != iTypeOpTable.end()) {
-    // Call the corresponding function
+    // Call the function
     (this->*(it->second))(reg_a, reg_b, immediate);
   } else {
-    std::cerr << "Unknown I-type opcode: " << opcode << std::endl;
+    std::cout << "Unknown I-type opcode: " << static_cast<int>(op) << std::endl;
   }
 }
 
@@ -266,11 +236,13 @@ void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   }
 }
 void BananaCPU::J(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
-  pc = 4 * immediate;
-  // std::cout << "[J] Jumping to " << std::hex << "0x" <<  pc << std::endl;
+  (void)reg_a;  // Unused parameter
+  (void)reg_b;  // Unused parameter
+  
+  // Jump to the target address
+  pc = (pc & 0xF0000000) | (immediate << 2);
+  pc -= 4;  // Compensate for the pc += 4 in step()
 }
-
-// 0b 100110 11111 00000 00000 00000 010011
 void BananaCPU::S16(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   uint32_t address = registers[reg_a] + immediate;
   console->useMemory().write16(address, registers[reg_b]);
@@ -380,4 +352,19 @@ void BananaCPU::AND(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
   //           registers[reg_b]
   //           << ") -> " << std::hex << "0x" <<  result << std::endl;
   registers[reg_c] = result;
+}
+
+uint8_t BananaCPU::getControllerState() const {
+  return controller.getState();
+}
+
+bool BananaCPU::processEvents() {
+  SDL_Event event;
+  while (SDL_PollEvent(&event)) {
+    if (event.type == SDL_QUIT) {
+      return false;  // Signal to quit
+    }
+    controller.processEvent(event);
+  }
+  return true;  // Continue running
 }
