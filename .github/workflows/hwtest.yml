@@ -22,6 +22,7 @@ jobs:
           cd build
           cmake ..
           make
+          cd ../tests
           sh ./run_test.sh ./hello_world1 ./banana hws/hello_world1.slug
           sh ./run_test.sh ./hello_world2 ./banana hws/hello_world2.slug
           sh ./run_test.sh ./hello_world3 ./banana hws/hello_world3.slug
