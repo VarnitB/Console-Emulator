@@ -266,21 +266,16 @@ void BananaCPU::ADDI(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   registers[reg_b] = registers[reg_a] + static_cast<uint16_t>(immediate);
 }
 void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
-    try {
-        uint32_t address = registers[reg_a] + immediate;
-        
-        // Special case: Reading controller state from 0x7000
-        if (address == CONTROLLER_IN_ADDR) {
-            uint8_t controller_state = getControllerState();
-            // Sign extend the controller state to 32 bits
-            registers[reg_b] = static_cast<int32_t>(static_cast<int8_t>(controller_state));
-            return;
-        }
-        
-        uint8_t value = console->useMemory().l8u(address);
-        registers[reg_b] = static_cast<uint32_t>(value);
-    } catch (const std::exception& e) {
-        std::cerr << "Error in L8U: " << e.what() << std::endl;
+  try {
+    uint32_t address = registers[reg_a] + immediate;
+
+    // Special case: Reading controller state from 0x7000
+    if (address == CONTROLLER_IN_ADDR) {
+      uint8_t controller_state = getControllerState();
+      // Sign extend the controller state to 32 bits
+      registers[reg_b] =
+          static_cast<int32_t>(static_cast<int8_t>(controller_state));
+      return;
     }
 
     uint8_t value = console->useMemory().l8u(address);
@@ -288,6 +283,9 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   } catch (const std::exception &e) {
     std::cerr << "Error in L8U: " << e.what() << std::endl;
   }
+}
+catch (const std::exception &e) {
+  std::cerr << "Error in L8U: " << e.what() << std::endl;
 }
 void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   if (registers[reg_a] != registers[reg_b]) {
