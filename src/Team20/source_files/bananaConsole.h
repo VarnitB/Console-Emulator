@@ -7,13 +7,14 @@
 #include "gpu/bananaGPU.h"
 // #include "bananaLogger.h"
 
-class xBananaConsole {
+class BananaConsole {
  private:
   BananaMemory memory;
   BananaCPU cpu;
   BananaGPU gpu;
   // BananaLogger logger;
  public:
+  
   BananaMemory& useMemory() { return this->memory; }
   BananaCPU& useCPU() { return this->cpu; }
   BananaGPU& useGPU() { return this->gpu; }
@@ -21,6 +22,7 @@ class xBananaConsole {
   // BananaLogger& useLogger() {
   //     return this->logger;
   // }
+
 
   BananaConsole(const std::string& filename)
       : memory(this, filename), cpu(this), gpu() {

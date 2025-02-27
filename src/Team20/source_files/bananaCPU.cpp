@@ -248,40 +248,24 @@ void BananaCPU::execIType(uint32_t instruction) {
 void BananaCPU::S8(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   uint32_t address = registers[reg_a] + immediate;
   uint8_t value = registers[reg_b] & 0xFF;  // Store lower 8 bits
-  // std::cout << "[S8] Storing " << std::hex << "0x" <<  (int)value << " at
-  // memory address " << std::hex << "0x" <<  address << std::endl;
 
   console->useMemory().write8(address, value);
 }
 void BananaCPU::JAL(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   registers[31] = pc + 4;
   pc = immediate * 4;
-  // std::cout << "[JAL] Jumping to " << std::hex << "0x" <<  pc << ", return
-  // address set to " << std::hex << "0x" <<  registers[31] << std::endl;
 }
 void BananaCPU::L16(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   uint32_t address = registers[reg_a] + immediate;
   registers[reg_b] = console->useMemory().l16(address);
-  // std::cout << "[L16] Loaded value " << std::hex << "0x" << registers[reg_b]
-  // << " from memory address " << std::hex << "0x" <<  address << " into R" <<
-  // reg_b << std::endl;
 }
 void BananaCPU::BEQ(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
-  // std::cout << "[BEQ] Checking if R" << reg_a << " (" << registers[reg_a] <<
-  // ") == R" << reg_b << " (" << registers[reg_b] << ")" << std::endl;
   if (registers[reg_a] == registers[reg_b]) {
     pc += 4 + (4 * immediate);
-    // std::cout << "[BEQ] Branch taken, jumping to " << std::hex << "0x" <<  pc
-    // << std::endl;
-  } else {
-    // std::cout << "[BEQ] Branch not taken" << std::endl;
   }
 }
 void BananaCPU::ADDI(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   registers[reg_b] = registers[reg_a] + static_cast<uint16_t>(immediate);
-  // std::cout << "[ADDI] R" << reg_b << " = R" << reg_a << " (" <<
-  // registers[reg_a] << ") + " << static_cast<int16_t>(immediate) << " -> " <<
-  // registers[reg_b] << std::endl;
 }
 void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   try {
@@ -310,14 +294,8 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   }
 }
 void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
-  // std::cout << "[BNE] Checking if R" << reg_a << " (" << registers[reg_a] <<
-  // ") != R" << reg_b << " (" << registers[reg_b] << ")" << std::endl;
   if (registers[reg_a] != registers[reg_b]) {
     pc += 4 + (4 * immediate);
-    // std::cout << "[BNE] Branch taken, jumping to " << std::hex << "0x" <<  pc
-    // << std::endl;
-  } else {
-    // std::cout << "[BNE] Branch not taken" << std::endl;
   }
 }
 void BananaCPU::J(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
@@ -331,10 +309,6 @@ void BananaCPU::J(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
 void BananaCPU::S16(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   uint32_t address = registers[reg_a] + immediate;
   console->useMemory().write16(address, registers[reg_b]);
-  // std::cout << "[S16] Storing " << std::hex << "0x" << registers[reg_b] << "
-  // at memory address " << std::hex << "0x" <<  address << std::endl; std::cout
-  // << "[DEBUG] Memory[" << address << "] updated to: " <<
-  // console->useMemory().l16(address) << std::endl;
 }
 
 // R-type instructions
@@ -343,24 +317,17 @@ void BananaCPU::S16(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
 void BananaCPU::XOR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = registers[reg_a] ^ registers[reg_b];
-  // std::cout << "[XOR] R" << reg_c << " = R" << reg_a << " (" <<
-  // registers[reg_a] << ") ^ R" << reg_b << " (" << registers[reg_b] << ") -> "
-  // << registers[reg_c] << std::endl;
 }
 
 // 2.2.2 NOR: R[reg_c] = ~(R[reg_a] | R[reg_b])
 void BananaCPU::NOR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = ~(registers[reg_a] | registers[reg_b]);
-  // std::cout << "[NOR] R" << reg_c << " = ~(R" << reg_a << " | R" << reg_b <<
-  // ") -> " << registers[reg_c] << std::endl;
 }
 
 // 2.2.3 JR: PC = R[reg_a]
 void BananaCPU::JR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                    uint32_t shift) {
-  // std::cout << "[JR] Jumping to address in R" << std::dec << reg_a << " -> "
-  // << std::hex << "0x" <<  registers[reg_a] << std::endl;
   pc = registers[reg_a];
 }
 
@@ -368,32 +335,24 @@ void BananaCPU::JR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
 void BananaCPU::SRL(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = static_cast<uint32_t>(registers[reg_b]) >> shift;
-  // std::cout << "[SRL] R" << reg_c << " = R" << reg_b << " >> " << shift <<
-  // " -> " << registers[reg_c] << std::endl;
 }
 
 // 2.2.5 SLL: R[reg_c] = R[reg_b] << shift_value
 void BananaCPU::SLL(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = registers[reg_b] << shift;
-  // std::cout << "[SLL] R" << reg_c << " = R" << reg_b << " << " << shift << "
-  // -> " << registers[reg_c] << std::endl;
 }
 
 // 2.2.6 ADD: R[reg_c] = R[reg_a] + R[reg_b]
 void BananaCPU::ADD(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = registers[reg_a] + registers[reg_b];
-  // std::cout << "[ADD] R" << reg_c << " = R" << reg_a << " + R" << reg_b << "
-  // -> " << registers[reg_c] << std::endl;
 }
 
 // 2.2.7 SUB: R[reg_c] = R[reg_a] - R[reg_b]
 void BananaCPU::SUB(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   registers[reg_c] = registers[reg_a] - registers[reg_b];
-  // std::cout << "[SUB] R" << reg_c << " = R" << reg_a << " - R" << reg_b << "
-  // -> " << registers[reg_c] << std::endl;
 }
 
 // 2.2.8 SLT: R[reg_c] = (R[reg_a] < R[reg_b])
@@ -406,10 +365,6 @@ void BananaCPU::SLT(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
 void BananaCPU::OR(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                    uint32_t shift) {
   uint32_t result = registers[reg_a] | registers[reg_b];
-  // std::cout << "[OR] R" << reg_c << " = R" << reg_a << " (" << std::hex <<
-  // "0x" <<  registers[reg_a]
-  //   << ") | R" << reg_b << " (" << std::hex << "0x" <<  registers[reg_b]
-  //   << ") -> " << std::hex << "0x" <<  result << std::endl;
   registers[reg_c] = result;
 }
 
@@ -418,10 +373,6 @@ void BananaCPU::SRA(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   int32_t signed_value = static_cast<int32_t>(registers[reg_b]);
   int32_t result = signed_value >> shift;
-  // std::cout << "[SRA] R" << reg_c << " = R" << reg_b << " (" << std::hex <<
-  // "0x" <<  signed_value
-  //   << ") >> " << shift << " -> " << std::hex << "0x" <<  result <<
-  //   std::endl;
   registers[reg_c] = result;
 }
 
@@ -429,11 +380,6 @@ void BananaCPU::SRA(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
 void BananaCPU::AND(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
   uint32_t result = registers[reg_a] & registers[reg_b];
-  // std::cout << "[AND] R" << reg_c << " = R" << reg_a << " (" << std::hex <<
-  // "0x" <<  registers[reg_a]
-  //           << ") & R" << reg_b << " (" << std::hex << "0x" <<
-  //           registers[reg_b]
-  //           << ") -> " << std::hex << "0x" <<  result << std::endl;
   registers[reg_c] = result;
 }
 
