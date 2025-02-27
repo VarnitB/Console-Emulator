@@ -40,9 +40,6 @@ class BananaGPU {
   // Render the frame buffer to the screen
   void render();
 
-  // Handle SDL events
-  bool processEvents();
-
   // Clear the frame buffer
   void clear();
 };

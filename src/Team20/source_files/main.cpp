@@ -16,7 +16,12 @@ int main(int argc, char* argv[]) {
 
   std::string filePath = argv[1];
 
+  // std::cout << "Comemnt 1" << std::endl;
+
   BananaConsole c(filePath);
+
+  std::cout << "Comemnt 2" << std::endl;
+
   c.run();
 
   return 0;
