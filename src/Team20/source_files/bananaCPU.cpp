@@ -11,7 +11,7 @@
 #include "gpu/bananaGPU.h"
 
 BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
-  // Initialize registers to zero
+  // Initialize registers to zero (now as signed integers)
   for (int i = 0; i < NUM_REGISTERS; i++) {
     registers[i] = 0;
   }
@@ -44,13 +44,13 @@ BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
 void BananaCPU::reset() {
     std::cout << "Resetting CPU..." << std::endl;
     
-    // Initialize registers
+    // Initialize registers (now as signed integers)
     for (int i = 0; i < NUM_REGISTERS; i++) {
         registers[i] = 0;
     }
     
-    // Set stack pointer
-    registers[CPU_REG_STACK_POINTER] = STACK_POINTER_START_ADDR;
+    // Set stack pointer (now as signed integer)
+    registers[CPU_REG_STACK_POINTER] = static_cast<int32_t>(STACK_POINTER_START_ADDR);
     
     // Set program counter to start address
     pc = PC_START_ADDR;
@@ -223,10 +223,10 @@ void BananaCPU::execIType(uint32_t instruction) {
     uint16_t immediate = instruction & 0xFFFF;     // Bits 15-0
     uint8_t op = (instruction >> 26) & 0x3F;       // Bits 31-26
 
-    std::cout << "I-Type instruction - Op: 0x" << std::hex << static_cast<int>(op) 
-              << " RegA: " << static_cast<int>(reg_a)
-              << " RegB: " << static_cast<int>(reg_b)
-              << " Imm: 0x" << immediate << std::dec << std::endl;
+   // std::cout << "I-Type instruction - Op: 0x" << std::hex << static_cast<int>(op) 
+     //         << " RegA: " << static_cast<int>(reg_a)
+       //       << " RegB: " << static_cast<int>(reg_b)
+         //     << " Imm: 0x" << immediate << std::dec << std::endl;
 
     // Find the function in the table
     auto it = iTypeOpTable.find(op);
@@ -287,7 +287,8 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
         // Special case: Reading controller state from 0x7000
         if (address == RAM_ADDR) {
             uint8_t controller_state = getControllerState();
-            registers[reg_b] = static_cast<uint32_t>(controller_state);
+            // Sign extend the controller state to 32 bits
+            registers[reg_b] = static_cast<int32_t>(static_cast<int8_t>(controller_state));
             return;
         }
         
@@ -394,9 +395,7 @@ void BananaCPU::SUB(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
 // 2.2.8 SLT: R[reg_c] = (R[reg_a] < R[reg_b])
 void BananaCPU::SLT(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
                     uint32_t shift) {
-  registers[reg_c] = (registers[reg_a] < registers[reg_b]) ? 1 : 0;
-  // std::cout << "[SLT] R" << reg_c << " = (R" << reg_a << " < R" << reg_b <<
-  // ") ? 1 : 0 -> " << registers[reg_c] << std::endl;
+    registers[reg_c] = (registers[reg_a] < registers[reg_b]) ? 1 : 0;
 }
 
 // 2.2.9 OR: R[reg_c] = R[reg_a] | R[reg_b]
