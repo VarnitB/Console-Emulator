@@ -290,13 +290,6 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
             return;
         }
         
-        // Normal memory access
-        if (address < RAM_ADDR || address >= (RAM_ADDR + MAX_RAM_SIZE)) {
-            std::cerr << "L8U: Invalid memory access at address 0x" << std::hex 
-                      << address << std::dec << std::endl;
-            return;
-        }
-        
         uint8_t value = console->useMemory().l8u(address);
         registers[reg_b] = static_cast<uint32_t>(value);
     } catch (const std::exception& e) {
