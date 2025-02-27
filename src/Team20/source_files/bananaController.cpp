@@ -5,7 +5,7 @@
 #include "common.h"
 
 BananaController::BananaController() : controllerState(0) {
-  std::cout << "Controller initialized" << std::endl;
+  // std::cout << "Controller initialized" << std::endl;
 }
 
 void BananaController::processEvent(const SDL_Event& event) {

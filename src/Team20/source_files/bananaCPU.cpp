@@ -57,8 +57,6 @@ BananaCPU::BananaCPU(BananaConsole* console) : console(console), pc(0x8000) {
 }
 
 void BananaCPU::reset() {
-  std::cout << "Resetting CPU..." << std::endl;
-
   // Initialize registers (now as signed integers)
   for (int i = 0; i < NUM_REGISTERS; i++) {
     registers[i] = 0;
@@ -70,17 +68,14 @@ void BananaCPU::reset() {
 
   // Set program counter to start address
   pc = PC_START_ADDR;
-  std::cout << "PC initialized to: 0x" << std::hex << pc << std::dec
-            << std::endl;
 
   try {
     // Copy program data to RAM
     console->useMemory().copyDataToRAM();
-    std::cout << "Program data copied to RAM" << std::endl;
 
     // Call setup
     setup();
-    std::cout << "Setup completed" << std::endl;
+
   } catch (const std::exception& e) {
     std::cerr << "Error in reset: " << e.what() << std::endl;
     throw;
@@ -89,10 +84,8 @@ void BananaCPU::reset() {
 
 void BananaCPU::setup() {
   try {
-    std::cout << "Starting setup..." << std::endl;
+
     uint32_t setup_address = console->useMemory().l32(SETUP_POINTER_ADDR);
-    std::cout << "Setup address: 0x" << std::hex << setup_address << std::dec
-              << std::endl;
 
     // Jump to setup function
     pc = setup_address;  // Directly set PC to setup address
@@ -221,15 +214,7 @@ void BananaCPU::execRType(uint32_t instruction) {
   uint32_t reg_c = (instruction >> 11) & 0x1F;   // Bits 15-11
   uint32_t shift = (instruction >> 6) & 0x1F;    // Bits 10-6
   uint32_t function = instruction & 0x3F;
-
-  // std::cout << "Opcode: " << std::dec << static_cast<int>(opcode) << "\n";
-  // std::cout << "Reg A: " << std::dec << static_cast<int>(reg_a) << "\n";
-  // std::cout << "Reg B: " << std::dec << static_cast<int>(reg_b) << "\n";
-  // std::cout << "Reg C: " << std::dec << static_cast<int>(reg_c) << "\n";
-  // std::cout << "Shift: " << std::dec << static_cast<int>(shift) << "\n";
-  // std::cout << "Function: " << std::dec << static_cast<int>(function) <<
-  // "\n";
-
+  
   auto it = rTypeOpTable.find(function);
   if (it != rTypeOpTable.end()) {
     // Call the corresponding function
@@ -244,13 +229,7 @@ void BananaCPU::execIType(uint32_t instruction) {
   uint8_t reg_b = (instruction >> 16) & 0x1F;  // Bits 20-16
   uint16_t immediate = instruction & 0xFFFF;   // Bits 15-0
   uint8_t op = (instruction >> 26) & 0x3F;     // Bits 31-26
-
-  // std::cout << "I-Type instruction - Op: 0x" << std::hex <<
-  // static_cast<int>(op)
-  //         << " RegA: " << static_cast<int>(reg_a)
-  //       << " RegB: " << static_cast<int>(reg_b)
-  //     << " Imm: 0x" << immediate << std::dec << std::endl;
-
+  
   // Find the function in the table
   auto it = iTypeOpTable.find(op);
   if (it != iTypeOpTable.end()) {

@@ -7,7 +7,7 @@
 #include "gpu/bananaGPU.h"
 // #include "bananaLogger.h"
 
-class BananaConsole {
+class xBananaConsole {
  private:
   BananaMemory memory;
   BananaCPU cpu;
