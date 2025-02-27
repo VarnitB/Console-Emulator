@@ -43,7 +43,6 @@ void BananaMemory::copyDataToRAM() {
 
   // Use memcpy for fast memory copying
   memcpy(&mem_array[ram_data_addr], &mem_array[rom_data_addr], data_size);
-
 }
 
 uint8_t BananaMemory::l8u(uint16_t load_address) const {

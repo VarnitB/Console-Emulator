@@ -16,12 +16,7 @@ int main(int argc, char* argv[]) {
 
   std::string filePath = argv[1];
 
-
-
   BananaConsole c(filePath);
-  std::cout << "Initializing CPU..." << std::endl;
-
-
   c.run();
 
   return 0;

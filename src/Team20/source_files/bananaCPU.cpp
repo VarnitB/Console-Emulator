@@ -10,7 +10,7 @@
 #include "common.h"
 #include "gpu/bananaGPU.h"
 
-BananaCPU::BananaCPU(BananaConsole* console) : console(console), pc(0x8000) {
+BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
   // Initialize registers to zero (now as signed integers)
   for (int i = 0; i < NUM_REGISTERS; i++) {
     registers[i] = 0;
@@ -75,8 +75,7 @@ void BananaCPU::reset() {
 
     // Call setup
     setup();
-
-  } catch (const std::exception& e) {
+  } catch (const std::exception &e) {
     std::cerr << "Error in reset: " << e.what() << std::endl;
     throw;
   }
@@ -84,7 +83,6 @@ void BananaCPU::reset() {
 
 void BananaCPU::setup() {
   try {
-
     uint32_t setup_address = console->useMemory().l32(SETUP_POINTER_ADDR);
 
     // Jump to setup function
@@ -113,7 +111,7 @@ void BananaCPU::setup() {
     pc = PC_START_ADDR;
     std::cout << "Setup complete, PC reset to: 0x" << std::hex << pc << std::dec
               << std::endl;
-  } catch (const std::exception& e) {
+  } catch (const std::exception &e) {
     std::cerr << "Error in setup: " << e.what() << std::endl;
     throw;
   }
@@ -161,7 +159,7 @@ void BananaCPU::loop() {
             std::chrono::microseconds(SMALL_SLEEP_TIME));
       }
     }
-  } catch (const std::exception& e) {
+  } catch (const std::exception &e) {
     std::cerr << "Error in loop: " << e.what() << std::endl;
     throw;
   }
@@ -188,7 +186,7 @@ void BananaCPU::step() {
     if (pc == old_pc) {
       pc += 4;
     }
-  } catch (const std::exception& e) {
+  } catch (const std::exception &e) {
     std::cerr << "Error in step() at PC 0x" << std::hex << pc << ": "
               << e.what() << std::dec << std::endl;
     throw;
@@ -214,7 +212,7 @@ void BananaCPU::execRType(uint32_t instruction) {
   uint32_t reg_c = (instruction >> 11) & 0x1F;   // Bits 15-11
   uint32_t shift = (instruction >> 6) & 0x1F;    // Bits 10-6
   uint32_t function = instruction & 0x3F;
-  
+
   auto it = rTypeOpTable.find(function);
   if (it != rTypeOpTable.end()) {
     // Call the corresponding function
@@ -229,7 +227,7 @@ void BananaCPU::execIType(uint32_t instruction) {
   uint8_t reg_b = (instruction >> 16) & 0x1F;  // Bits 20-16
   uint16_t immediate = instruction & 0xFFFF;   // Bits 15-0
   uint8_t op = (instruction >> 26) & 0x3F;     // Bits 31-26
-  
+
   // Find the function in the table
   auto it = iTypeOpTable.find(op);
   if (it != iTypeOpTable.end()) {
@@ -289,7 +287,7 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
 
     uint8_t value = console->useMemory().l8u(address);
     registers[reg_b] = static_cast<uint32_t>(value);
-  } catch (const std::exception& e) {
+  } catch (const std::exception &e) {
     std::cerr << "Error in L8U: " << e.what() << std::endl;
   }
 }
