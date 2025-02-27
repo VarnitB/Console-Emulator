@@ -97,6 +97,7 @@ void BananaMemory::write8(uint16_t address, uint8_t value) {
   if (address == STDOUT_ADDR) {
     // std::cout << "stdout accessed" << std::endl;
     // stdout
+    std::cout << "DOES ANYTHIGN HAPPENG"  << std::endl;
     std::cout << value;
   } else if (address == STDERR_ADDR) {
     // stderr
