@@ -15,11 +15,11 @@ int main(int argc, char* argv[]) {
   }
 
   std::string filePath = argv[1];
-  std::cout << "Loading SLUG file: " << filePath << std::endl;
+  // std::cout << "Loading SLUG file: " << filePath << std::endl;
 
   BananaConsole c(filePath);
 
-  std::cout << "Initializing CPU..." << std::endl;
+  // std::cout << "Initializing CPU..." << std::endl;
   c.run();
 
   return 0;
