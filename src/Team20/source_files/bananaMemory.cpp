@@ -21,7 +21,7 @@ BananaMemory::BananaMemory(BananaConsole *console,
 
   // Get the size of the file
   size_t file_size = file.tellg();
-  if (file_size != 0x8000) {
+  if (file_size != BANANA_MEM_FILESIZE) {
     std::cerr << "bad file size" << std::endl;
     exit(1);
   }
@@ -58,7 +58,7 @@ void BananaMemory::copyDataToRAM() {
 
 uint8_t BananaMemory::l8u(uint16_t load_address) const {
   uint8_t out = 0;
-  if (load_address == 0x7000) {
+  if (load_address == CONTROLLER_IN_ADDR) {
     // get controller data
     out = console->useCPU().getControllerState();
   } else if (load_address == STDIN_ADDR) {

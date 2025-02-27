@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "../common.h"
+
 #include "../sdl_wrapper.h"
 
 class BananaMemory;
@@ -17,11 +19,11 @@ class BananaGPU {
   SDL_Window* window;
   SDL_Renderer* renderer;
   SDL_Texture* texture;
-  uint32_t pixels[64 * 60];  // 64x60 display as specified
+  uint32_t pixels[DISPLAY_WIDTH * DISPLAY_HEIGHT];  // 64x60 display as specified
 
-  const int displayWidth = 64;   // Width of the screen in pixels
-  const int displayHeight = 60;  // Height of the screen in pixels
-  const int scale = 10;          // Scale factor for display
+  const int displayWidth = DISPLAY_WIDTH;   // Width of the screen in pixels
+  const int displayHeight = DISPLAY_HEIGHT;  // Height of the screen in pixels
+  const int scale = DISPLAY_SCALE;          // Scale factor for display
 
   // Convert a 1-byte color to RGBA
   uint32_t colorToRGBA(const uint8_t color) const;

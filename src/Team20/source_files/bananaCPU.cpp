@@ -17,28 +17,28 @@ BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
   }
 
   // I-type instructions
-  iTypeOpTable.insert(std::make_pair(0x00, &BananaCPU::S8));    // Store 8-bit
-  iTypeOpTable.insert(std::make_pair(0x13, &BananaCPU::JAL));   // Jump and Link
-  iTypeOpTable.insert(std::make_pair(0x24, &BananaCPU::L16));   // Load 16-bit
-  iTypeOpTable.insert(std::make_pair(0x25, &BananaCPU::BEQ));   // Branch if Equal
-  iTypeOpTable.insert(std::make_pair(0x33, &BananaCPU::ADDI));  // Add Immediate
-  iTypeOpTable.insert(std::make_pair(0x34, &BananaCPU::L8U));   // Load 8-bit Unsigned
-  iTypeOpTable.insert(std::make_pair(0x3A, &BananaCPU::BNE));   // Branch if Not Equal
-  iTypeOpTable.insert(std::make_pair(0x3B, &BananaCPU::J));     // Jump
-  iTypeOpTable.insert(std::make_pair(0x3D, &BananaCPU::S16));   // Store 16-bit
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::S8, &BananaCPU::S8));    // Store 8-bit
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::JAL, &BananaCPU::JAL));   // Jump and Link
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::L16, &BananaCPU::L16));   // Load 16-bit
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::BEQ, &BananaCPU::BEQ));   // Branch if Equal
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::ADDI, &BananaCPU::ADDI));  // Add Immediate
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::L8U, &BananaCPU::L8U));   // Load 8-bit Unsigned
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::BNE, &BananaCPU::BNE));   // Branch if Not Equal
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::J, &BananaCPU::J));     // Jump
+  iTypeOpTable.insert(std::make_pair(iTypeOpcode::S16, &BananaCPU::S16));   // Store 16-bit
 
   // R-type instructions
-  rTypeOpTable.insert(std::make_pair(0x00, &BananaCPU::XOR));   // Exclusive Or
-  rTypeOpTable.insert(std::make_pair(0x03, &BananaCPU::NOR));   // Nor
-  rTypeOpTable.insert(std::make_pair(0x13, &BananaCPU::JR));    // Jump Register
-  rTypeOpTable.insert(std::make_pair(0x1F, &BananaCPU::SRL));   // Shift Right Logical
-  rTypeOpTable.insert(std::make_pair(0x24, &BananaCPU::SLL));   // Shift Left Logical
-  rTypeOpTable.insert(std::make_pair(0x26, &BananaCPU::ADD));   // Add
-  rTypeOpTable.insert(std::make_pair(0x29, &BananaCPU::SUB));   // Subtract
-  rTypeOpTable.insert(std::make_pair(0x31, &BananaCPU::SLT));   // Set Less Than
-  rTypeOpTable.insert(std::make_pair(0x3C, &BananaCPU::OR));    // Or
-  rTypeOpTable.insert(std::make_pair(0x3E, &BananaCPU::SRA));   // Shift Right Arithmetic
-  rTypeOpTable.insert(std::make_pair(0x3F, &BananaCPU::AND));   // And
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::XOR, &BananaCPU::XOR));   // Exclusive Or
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::NOR, &BananaCPU::NOR));   // Nor
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::JR, &BananaCPU::JR));    // Jump Register
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::SRL, &BananaCPU::SRL));   // Shift Right Logical
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::SLL, &BananaCPU::SLL));   // Shift Left Logical
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::ADD, &BananaCPU::ADD));   // Add
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::SUB, &BananaCPU::SUB));   // Subtract
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::SLT, &BananaCPU::SLT));   // Set Less Than
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::OR, &BananaCPU::OR));    // Or
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::SRA, &BananaCPU::SRA));   // Shift Right Arithmetic
+  rTypeOpTable.insert(std::make_pair(rTypeFunc::AND, &BananaCPU::AND));   // And
 }
 
 void BananaCPU::reset() {
@@ -114,9 +114,9 @@ void BananaCPU::loop() {
         
         // Track time for frame rate control
         auto lastFrameTime = std::chrono::high_resolution_clock::now();
-        const auto frameDelay = std::chrono::milliseconds(16); // ~60 FPS
+        const auto frameDelay = std::chrono::milliseconds(FRAME_DELAY_MS); // ~60 FPS
         
-        while (pc >= PC_START_ADDR && pc <= 0xFFFF) {
+        while (pc >= PC_START_ADDR && pc <= CPU_PC_MAX) {
             // Process events first
             if (!processEvents()) {
                 std::cout << "Quit event received" << std::endl;
@@ -124,7 +124,7 @@ void BananaCPU::loop() {
             }
             
             // Execute multiple instructions per frame
-            for (int i = 0; i < 1000 && pc >= PC_START_ADDR && pc <= 0xFFFF; i++) {
+            for (int i = 0; i < INSTR_LIMIT && pc >= PC_START_ADDR && pc <= CPU_PC_MAX; i++) {
                 uint32_t instruction = console->useMemory().l32(pc);
                 if (instruction == 0) {
                     pc += 4;
@@ -143,7 +143,7 @@ void BananaCPU::loop() {
                 lastFrameTime = currentTime;
             } else {
                 // Small sleep to prevent CPU overload
-                std::this_thread::sleep_for(std::chrono::microseconds(100));
+                std::this_thread::sleep_for(std::chrono::microseconds(SMALL_SLEEP_TIME));
             }
         }
     } catch (const std::exception& e) {
@@ -160,7 +160,7 @@ void BananaCPU::step() {
     }
 
     try {
-        if (pc > 0xFFFF) {
+        if (pc > CPU_PC_MAX) {
             std::cerr << "PC out of memory bounds: 0x" << std::hex << pc << std::dec << std::endl;
             return;
         }
