@@ -80,8 +80,7 @@ void BananaCPU::setup() {
         pc = setup_address;  // Directly set PC to setup address
         
         // Execute setup instructions until we hit a JR instruction
-        int max_instructions = 1000;  // Safety limit
-        while (max_instructions > 0) {
+        while (true) {
             uint32_t instruction = console->useMemory().l32(pc);
             if (instruction == 0) {  // Skip NOPs
                 pc += 4;
@@ -97,7 +96,6 @@ void BananaCPU::setup() {
             }
             
             step();
-            max_instructions--;
         }
         
         // Reset PC to program start
