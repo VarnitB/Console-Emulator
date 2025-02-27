@@ -17,7 +17,7 @@ class BananaCPU {
   BananaConsole* console;
   BananaController controller;
   uint16_t pc;
-  uint16_t registers[NUM_REGISTERS];
+  int32_t registers[NUM_REGISTERS];
 
   void executeInstruction(uint32_t instruction);
   void execIType(uint32_t instruction);
