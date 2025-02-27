@@ -284,9 +284,6 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
     std::cerr << "Error in L8U: " << e.what() << std::endl;
   }
 }
-catch (const std::exception &e) {
-  std::cerr << "Error in L8U: " << e.what() << std::endl;
-}
 void BananaCPU::BNE(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   if (registers[reg_a] != registers[reg_b]) {
     pc += 4 + (4 * immediate);
