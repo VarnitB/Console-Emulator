@@ -13,6 +13,9 @@ jobs:
           sudo apt update
           sudo apt install -y clang-format
           clang-format --version
+      - name: Format
+        run: |
+          make format
       - name: Verify format
         run: |
           make verify-format

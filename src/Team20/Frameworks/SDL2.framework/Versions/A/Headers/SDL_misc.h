@@ -29,7 +29,6 @@
 #define SDL_misc_h_
 
 #include <SDL2/SDL_stdinc.h>
-
 #include <SDL2/begin_code.h>
 
 /* Set up for C function definitions, even when using C++ */

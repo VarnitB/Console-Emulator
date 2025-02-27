@@ -12,12 +12,17 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y cmake
+          sudo apt install libsdl2-dev libsdl2-2.0-0 -y;
+          sudo apt install libjpeg-dev libwebp-dev libtiff5-dev libsdl2-image-dev libsdl2-image-2.0-0 -y;
           cmake --version
       - name: Test Hello Worlds
         run: |
           cd src/Team20
+          mkdir build
+          cd build
+          cmake ..
           make
-          cd tests
+          cd ../tests
           sh ./run_test.sh ./hello_world1 ../build/banana hws/hello_world1.slug
           sh ./run_test.sh ./hello_world2 ../build/banana hws/hello_world2.slug
           sh ./run_test.sh ./hello_world3 ../build/banana hws/hello_world3.slug

@@ -5,8 +5,8 @@
 #include <string>
 #include <unordered_map>
 
-#include "common.h"
 #include "bananaController.h"
+#include "common.h"
 
 // Forward declarations
 class BananaConsole;
@@ -65,10 +65,10 @@ class BananaCPU {
 
   void reset();
   void step();  // Execute one instruction
-  
+
   // Get the current controller state
   uint8_t getControllerState() const;
-  
+
   // Process SDL events and update controller
   bool processEvents();
 };

@@ -4,6 +4,7 @@
 #define CPU_REG_ZERO 0                  // Zero Register - Always returns zero
 #define CPU_REG_STACK_POINTER 29        // Stack Pointer Register
 #define CPU_REG_PROGRAM_COUNTER 0xFFFC  // Start Address for Program Counter
+#define CPU_PC_MAX 0xFFFF
 
 // Program Counter Constraints
 #define CPU_PROGRAM_COUNTER_MIN 0x8000
@@ -27,9 +28,11 @@
 
 #define RAM_ADDR 0x7000
 #define MAX_RAM_SIZE 0x7000
+#define BANANA_MEM_FILESIZE 0x8000
 #define ROM_DATA_ADDR 0x81e8
 #define RAM_DATA_ADDR 0x81ec
 #define DATA_SIZE_ADDR 0x81f0
+#define CONTROLLER_IN_ADDR 0x7000
 #define STDIN_ADDR 0x7100
 #define STDOUT_ADDR 0x7110
 #define STDERR_ADDR 0x7120
@@ -60,3 +63,12 @@ enum rTypeFunc {
   SRA = 62,
   AND = 63
 };
+
+#define FRAME_DELAY_MS 16
+#define SMALL_SLEEP_TIME 100
+#define INSTR_LIMIT 1000
+#define FRAME_TIME_MICRO_S 16667
+
+#define DISPLAY_WIDTH 64
+#define DISPLAY_HEIGHT 60
+#define DISPLAY_SCALE 10

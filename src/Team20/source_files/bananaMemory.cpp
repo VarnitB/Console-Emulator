@@ -21,7 +21,7 @@ BananaMemory::BananaMemory(BananaConsole *console,
 
   // Get the size of the file
   size_t file_size = file.tellg();
-  if (file_size != 0x8000) {
+  if (file_size != BANANA_MEM_FILESIZE) {
     std::cerr << "bad file size" << std::endl;
     exit(1);
   }
@@ -33,9 +33,6 @@ BananaMemory::BananaMemory(BananaConsole *console,
 
   // Close the file
   file.close();
-
-  // console->useLogger().log(LogLevel::INFO, "")
-  // std::cout << "Need to open " << filename << std::endl;
 }
 
 void BananaMemory::copyDataToRAM() {
@@ -44,21 +41,13 @@ void BananaMemory::copyDataToRAM() {
   uint32_t ram_data_addr = l32(RAM_DATA_ADDR);  // Program Data Address (RAM)
   uint32_t data_size = l32(DATA_SIZE_ADDR);     // Data Size
 
-  // std::cout << "load rom data addr at: " << std::hex << rom_data_addr <<
-  // std::endl; std::cout << "program ram data addr at: " << std::hex <<
-  // ram_data_addr << std::endl; std::cout << "data size: " << std::hex <<
-  // data_size << std::endl;
-
   // Use memcpy for fast memory copying
   memcpy(&mem_array[ram_data_addr], &mem_array[rom_data_addr], data_size);
-
-  // std::cout << "[DEBUG] FIRST 32 BYTES Memory[] updated to: " <<
-  // l32(ram_data_addr) << std::endl;
 }
 
 uint8_t BananaMemory::l8u(uint16_t load_address) const {
   uint8_t out = 0;
-  if (load_address == 0x7000) {
+  if (load_address == CONTROLLER_IN_ADDR) {
     // get controller data
     out = console->useCPU().getControllerState();
   } else if (load_address == STDIN_ADDR) {
@@ -95,7 +84,6 @@ uint32_t BananaMemory::l32(uint16_t load_address) const {
 
 void BananaMemory::write8(uint16_t address, uint8_t value) {
   if (address == STDOUT_ADDR) {
-    // std::cout << "stdout accessed" << std::endl;
     // stdout
     std::cout << value;
   } else if (address == STDERR_ADDR) {
