@@ -69,7 +69,6 @@ enum rTypeFunc {
 #define INSTR_LIMIT 1000
 #define FRAME_TIME_MICRO_S 16667
 
-
 #define DISPLAY_WIDTH 64
 #define DISPLAY_HEIGHT 60
 #define DISPLAY_SCALE 10

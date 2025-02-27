@@ -1,5 +1,5 @@
-#include <iostream>
 #include <chrono>
+#include <iostream>
 #include <thread>
 
 #include "bananaConsole.h"
@@ -18,7 +18,7 @@ int main(int argc, char* argv[]) {
   std::cout << "Loading SLUG file: " << filePath << std::endl;
 
   BananaConsole c(filePath);
-  
+
   std::cout << "Initializing CPU..." << std::endl;
   c.run();
 
