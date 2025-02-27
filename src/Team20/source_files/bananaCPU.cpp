@@ -270,18 +270,11 @@ void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
     uint32_t address = registers[reg_a] + immediate;
 
     // Special case: Reading controller state from 0x7000
-    if (address == RAM_ADDR) {
+    if (address == CONTROLLER_IN_ADDR) {
       uint8_t controller_state = getControllerState();
       // Sign extend the controller state to 32 bits
       registers[reg_b] =
           static_cast<int32_t>(static_cast<int8_t>(controller_state));
-      return;
-    }
-
-    // Normal memory access
-    if (address < RAM_ADDR || address >= (RAM_ADDR + MAX_RAM_SIZE)) {
-      std::cerr << "L8U: Invalid memory access at address 0x" << std::hex
-                << address << std::dec << std::endl;
       return;
     }
 
