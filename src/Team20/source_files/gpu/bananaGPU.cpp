@@ -113,15 +113,6 @@ void BananaGPU::render() {
   SDL_RenderPresent(renderer);
 }
 
-bool BananaGPU::processEvents() {
-  SDL_Event event;
-  while (SDL_PollEvent(&event)) {
-    if (event.type == SDL_QUIT) {
-      return false;  // Signal to quit
-    }
-  }
-  return true;  // Continue running
-}
 
 void BananaGPU::clear() {
   std::fill_n(pixels, displayWidth * displayHeight, 0xFF000000);

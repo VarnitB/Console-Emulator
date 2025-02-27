@@ -20,7 +20,7 @@ int main(int argc, char* argv[]) {
 
   BananaConsole c(filePath);
 
-  std::cout << "Comemnt 2" << std::endl;
+  // std::cout << "Comemnt 2" << std::endl;
 
   c.run();
 
