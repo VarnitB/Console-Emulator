@@ -17,12 +17,12 @@ message(STATUS "Using SDL2 include directory: ${SDL2_INCLUDE_DIRS}")
 message(STATUS "Using SDL2 library: ${SDL2_LIBRARIES}")
 
 # Include directories
-include_directories(source_files ${SDL2_INCLUDE_DIRS})
+include_directories(src ${SDL2_INCLUDE_DIRS})
 
 # Source files
 file(GLOB SRC_FILES 
-    source_files/*.cpp
-    source_files/gpu/*.cpp
+    src/*.cpp
+    src/gpu/*.cpp
 )
 
 # Define executable

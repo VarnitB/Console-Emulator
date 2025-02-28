@@ -1,6 +1,0 @@
-/Users/pranav/Desktop/CSE111/grouporg/final_project/src/Team20/build/CMakeFiles/banana.dir
-/Users/pranav/Desktop/CSE111/grouporg/final_project/src/Team20/build/CMakeFiles/run_input.dir
-/Users/pranav/Desktop/CSE111/grouporg/final_project/src/Team20/build/CMakeFiles/run_image.dir
-/Users/pranav/Desktop/CSE111/grouporg/final_project/src/Team20/build/CMakeFiles/run_box.dir
-/Users/pranav/Desktop/CSE111/grouporg/final_project/src/Team20/build/CMakeFiles/edit_cache.dir
-/Users/pranav/Desktop/CSE111/grouporg/final_project/src/Team20/build/CMakeFiles/rebuild_cache.dir

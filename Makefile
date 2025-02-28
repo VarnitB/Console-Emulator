@@ -9,12 +9,12 @@ SDL_CFLAGS := $(shell pkg-config --cflags sdl2)
 SDL_LIBS := $(shell pkg-config --libs sdl2)
 
 # Compiler flags
-CXXFLAGS = -Wall -Wextra -std=c++17 -O2 -Isource_files $(SDL_CFLAGS)
+CXXFLAGS = -Wall -Wextra -std=c++17 -O2 -Isrc $(SDL_CFLAGS)
 LDFLAGS = $(SDL_LIBS)
 
 # Directories
 BUILD_DIR = build
-SRC_DIR = source_files
+SRC_DIR = src
 GPU_DIR = $(SRC_DIR)/gpu
 
 # Source and Object Files
@@ -30,7 +30,7 @@ all: build_dirs $(EXEC)
 $(EXEC): $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $(OBJ) $(LDFLAGS)
 
-# Compile source files in source_files directory
+# Compile source files in src directory
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | build_dirs
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
