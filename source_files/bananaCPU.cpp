@@ -8,7 +8,7 @@
 
 #include "bananaConsole.h"
 #include "common.h"
-#include "gpu/bananaGPU.h"
+#include "bananaGPU.h"
 
 BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
   // Initialize registers to zero (now as signed integers)

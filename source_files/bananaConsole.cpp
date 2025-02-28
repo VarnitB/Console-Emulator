@@ -5,7 +5,7 @@
 #include <thread>
 
 #include "common.h"
-#include "gpu/bananaGPU.h"
+#include "bananaGPU.h"
 
 void BananaConsole::run() {
   this->useCPU().reset();

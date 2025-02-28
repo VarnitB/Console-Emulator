@@ -4,7 +4,7 @@
 
 #include "bananaCPU.h"
 #include "bananaMemory.h"
-#include "gpu/bananaGPU.h"
+#include "bananaGPU.h"
 // #include "bananaLogger.h"
 
 class BananaConsole {
