@@ -17,7 +17,6 @@ jobs:
           cmake --version
       - name: Test Hello Worlds
         run: |
-          cd src/Team20
           mkdir build
           cd build
           cmake ..
