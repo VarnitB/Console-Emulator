@@ -19,8 +19,9 @@ void BananaConsole::run() {
     try {
       auto frameStart = std::chrono::high_resolution_clock::now();
 
-      // Process events and update controller
-      running = this->useCPU().processEvents();
+      // Process events and update controller, we first check if the user wants to exit
+      // if not we assume they want to do controller input, SDLWinExit will call processEvent itself
+      running = this->useCPU().SDLWinExit();
 
       // Run one iteration of the game loop
       this->useCPU().loop();

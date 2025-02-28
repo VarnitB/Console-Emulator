@@ -128,8 +128,8 @@ void BananaCPU::loop() {
         std::chrono::milliseconds(FRAME_DELAY_MS);  // ~60 FPS
 
     while (pc >= PC_START_ADDR && pc <= CPU_PC_MAX) {
-      // Process events first
-      if (!processEvents()) {
+      // Check if user wants to quit first
+      if (!SDLWinExit()) {
         std::cout << "Quit event received" << std::endl;
         exit(0);
       }
@@ -376,7 +376,7 @@ void BananaCPU::AND(uint32_t reg_a, uint32_t reg_b, uint32_t reg_c,
 
 uint8_t BananaCPU::getControllerState() const { return controller.getState(); }
 
-bool BananaCPU::processEvents() {
+bool BananaCPU::SDLWinExit() {
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
     if (event.type == SDL_QUIT) {

@@ -69,6 +69,6 @@ class BananaCPU {
   // Get the current controller state
   uint8_t getControllerState() const;
 
-  // Process SDL events and update controller
-  bool processEvents();
+  // Exit Program via Red X or Ctrl+C
+  bool SDLWinExit();
 };
