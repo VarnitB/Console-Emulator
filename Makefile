@@ -1,6 +1,9 @@
 # Compiler
 CXX = g++
 
+SOURCES := $(shell find . -type f \( -name "*.cpp" -o -name "*.h" \))
+
+
 # Get SDL2 flags from pkg-config
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2)
 SDL_LIBS := $(shell pkg-config --libs sdl2)
@@ -59,3 +62,9 @@ run_image: all
 # Run the box test
 run_box: all
 	$(EXEC) ../../gpu/box.slug
+
+format:
+	clang-format ${SOURCES} -i --style=Google
+
+verify-format:
+	clang-format ${SOURCES} --dry-run --Werror --style=Google
