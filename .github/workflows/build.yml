@@ -1,4 +1,29 @@
-name: Build Linux
+# name: Build Linux
+# on:
+#   push:
+#   pull_request:
+#   workflow_dispatch:
+# jobs:
+#   Build:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v3
+#       - name: Install Tools
+#         run: |
+#           sudo apt update
+#           sudo apt install -y cmake
+#           cmake --version
+#       - name: Build hello_world example
+#         run: |
+#           mkdir build
+#           cd build
+#           cmake ..
+#           make
+#           ./hello_world
+
+
+
+name: Test Build
 on:
   push:
   pull_request:
@@ -12,11 +37,12 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y cmake
+          sudo apt install libsdl2-dev libsdl2-2.0-0 -y;
+          sudo apt install libjpeg-dev libwebp-dev libtiff5-dev libsdl2-image-dev libsdl2-image-2.0-0 -y;
           cmake --version
-      - name: Build hello_world example
+      - name: Build
         run: |
           mkdir build
           cd build
           cmake ..
           make
-          ./hello_world

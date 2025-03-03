@@ -109,8 +109,6 @@ void BananaCPU::setup() {
 
     // Reset PC to program start
     pc = PC_START_ADDR;
-    std::cout << "Setup complete, PC reset to: 0x" << std::hex << pc << std::dec
-              << std::endl;
   } catch (const std::exception &e) {
     std::cerr << "Error in setup: " << e.what() << std::endl;
     throw;
