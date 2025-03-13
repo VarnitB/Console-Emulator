@@ -68,3 +68,11 @@ format:
 
 verify-format:
 	clang-format ${SOURCES} --dry-run --Werror --style=Google
+
+report.pdf: report.md
+	pandoc --from=markdown \
+	          --to=latex \
+	          --toc \
+	          -o $@ $< \
+	          --shift-heading-level-by=-1 \
+	          --number-sections
