@@ -10,6 +10,9 @@
 void BananaConsole::run() {
   this->useCPU().reset();
 
+  // this->useLogger().log(LogLevel::ERROR, "inside run loop, SHOULD SHOW");
+
+
   // Target frame rate: 60 FPS
   const std::chrono::microseconds frameTime(
       FRAME_TIME_MICRO_S);  // ~16.667 ms per frame

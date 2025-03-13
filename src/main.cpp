@@ -19,8 +19,15 @@ int main(int argc, char* argv[]) {
   // std::cout << "Comemnt 1" << std::endl;
 
   BananaConsole c(filePath);
-
-  // std::cout << "Comemnt 2" << std::endl;
+  // c.useLogger().log(LogLevel::DEBUG, "debug 1 should show");
+  // c.useLogger().log(LogLevel::DEBUG, "debug 2 should show");
+  // c.useLogger().setLogging(false);
+  // c.useLogger().log(LogLevel::DEBUG, "debug 3 shouldnt show");
+  // c.useLogger().setLogging(true);
+  // c.useLogger().setLogLevel(LogLevel::INFO);
+  // c.useLogger().log(LogLevel::DEBUG, "debug 4 shouldnt show");
+  // c.useLogger().log(LogLevel::INFO, "debug 5 SHOULD show");
+  // c.useLogger().log(LogLevel::WARNING, "debug 6 SHOULD show");
 
   c.run();
 
