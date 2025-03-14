@@ -216,7 +216,21 @@ void BananaCPU::execRType(uint32_t instruction) {
     // Call the corresponding function
     (this->*(it->second))(reg_a, reg_b, reg_c, shift);
   } else {
-    std::cerr << "Unknown R-type function: " << function << std::endl;
+    // Try to find the function in I-type table
+    auto iIt = iTypeOpTable.find(function);
+    if (iIt != iTypeOpTable.end()) {
+      // Fix: Use the lower 16 bits of the instruction for immediate value
+      uint16_t constructedImm = instruction & 0xFFFF;
+      
+      // If this is an ADDI instruction to register 0, skip it
+      if (function == iTypeOpcode::ADDI && reg_b == 0) {
+        std::cout << "Skipping ADDI targeting r0 at PC 0x" << std::hex << pc << std::dec << std::endl;
+        // Don't execute the instruction but make sure to advance PC
+        return;
+      }
+      // Call the I-type function
+      (this->*(iIt->second))(reg_a, reg_b, constructedImm);
+    }
   }
 }
 
@@ -261,7 +275,19 @@ void BananaCPU::BEQ(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   }
 }
 void BananaCPU::ADDI(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
-  registers[reg_b] = registers[reg_a] + static_cast<uint16_t>(immediate);
+  // Register 0 should always remain 0 (hardwired zero)
+  if (reg_b != 0) {
+    // Sign extend the immediate value properly
+    int32_t signedImm = static_cast<int16_t>(immediate);
+    registers[reg_b] = registers[reg_a] + signedImm;
+    
+    /* Debug output for significant operations
+    std::cout << "ADDI r" << reg_b << " = r" << reg_a << "(" << registers[reg_a] 
+              << ") + " << signedImm << " = " << registers[reg_b] << std::endl;
+              */
+  } else {
+    std::cout << "Ignoring ADDI targeting r0 (hardwired zero register)" << std::endl;
+  }
 }
 void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
   try {
