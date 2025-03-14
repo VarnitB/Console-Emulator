@@ -206,11 +206,11 @@ Overall, this organization optimizes clarity, collaboration, and scalability, ma
 **CI/CD Pipeline:** Throughout CSE111, we emphasized testing early and often. Implementing a GitHub Actions pipeline provided automated compilation and testing on each commit, catching errors before they could propagate. This real-world application of a CI/CD workflow reinforced the value of continuous integration in software projects.
 
 ---
-
+ 
 ## Conclusion  
-- Final thoughts on the project  
-- Impact of our work  
-- Potential future improvements  
+Overall, the Banana Console project offered a practical, hands-on way to apply what we learned in CSE111—encompassing everything from file I/O and memory organization to modular software design and CI/CD pipelines. Our team’s focused approach to building core components (CPU, Memory, GPU, Controller) and carefully orchestrating them in the BananaConsole laid a solid groundwork for the emulator. This synergy not only validated our classroom knowledge but also fostered a deeper understanding of real-world systems programming challenges.  
+
+Looking ahead, there are exciting paths for expansion. We could refine performance through more sophisticated scheduling or caching strategies, add support for complex graphics operations, or explore advanced debugging features in the Logger. These enhancements would further improve both the emulator’s stability and our insight into systems-level development.
 
 ---
 
