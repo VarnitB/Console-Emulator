@@ -1,6 +1,6 @@
 #include "bananaConsole.h"
 
-#include <sys/resource.h>  // For memory usage (Linux)
+#include <sys/resource.h>  // For rusage
 
 #include <chrono>
 #include <iomanip>  // For std::setprecision
@@ -9,6 +9,46 @@
 
 #include "bananaGPU.h"
 #include "common.h"
+
+// Add platform-specific includes for memory measurement
+#ifdef __APPLE__
+#include <mach/mach.h>
+#include <mach/task.h>
+#elif defined(__linux__)
+#include <fstream>
+#include <string>
+#endif
+
+// Function to get the current memory usage in KB
+size_t getCurrentMemoryUsage() {
+#ifdef __APPLE__
+  // macOS specific implementation
+  task_vm_info_data_t vmInfo;
+  mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+  if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&vmInfo, &count) == KERN_SUCCESS) {
+    // Convert from bytes to KB
+    return static_cast<size_t>(vmInfo.phys_footprint / 1024);
+  }
+  return 0;
+#elif defined(__linux__)
+  // Linux specific implementation
+  std::ifstream statm("/proc/self/statm");
+  if (statm.is_open()) {
+    long size, resident, shared, text, lib, data, dt;
+    statm >> size >> resident >> shared >> text >> lib >> data >> dt;
+    statm.close();
+    
+    // Convert to KB - resident set size (RSS) in pages * page size / 1024
+    return static_cast<size_t>(resident * sysconf(_SC_PAGESIZE) / 1024);
+  }
+  return 0;
+#else
+  // Fallback to rusage (which is not as accurate)
+  struct rusage usage;
+  getrusage(RUSAGE_SELF, &usage);
+  return static_cast<size_t>(usage.ru_maxrss);
+#endif
+}
 
 void BananaConsole::run() {
   this->useCPU().reset();
@@ -99,8 +139,8 @@ void BananaConsole::run() {
         prevSysTime = currSysTime;
         prevTime = currentTime;
 
-        // Calculate memory usage
-        size_t memoryUsage = currUsage.ru_maxrss;  // in KB
+        // Get current memory usage with the new function
+        size_t memoryUsage = getCurrentMemoryUsage();
 
         // Print metrics
         std::cout << std::fixed << std::setprecision(2);
