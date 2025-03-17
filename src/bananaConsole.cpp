@@ -6,47 +6,46 @@
 #include <iomanip>  // For std::setprecision
 #include <iostream>
 #include <thread>
+#include <fstream>
+#include <string>
 
 #include "bananaGPU.h"
 #include "common.h"
 
-// Add platform-specific includes for memory measurement
-#ifdef __APPLE__
-#include <mach/mach.h>
-#include <mach/task.h>
-#elif defined(__linux__)
-#include <fstream>
-#include <string>
-#endif
-
-// Function to get the current memory usage in KB
+// Platform-independent function to get memory usage
 size_t getCurrentMemoryUsage() {
-#ifdef __APPLE__
-  // macOS specific implementation
-  task_vm_info_data_t vmInfo;
-  mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
-  if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&vmInfo, &count) == KERN_SUCCESS) {
-    // Convert from bytes to KB
-    return static_cast<size_t>(vmInfo.phys_footprint / 1024);
-  }
-  return 0;
-#elif defined(__linux__)
-  // Linux specific implementation
-  std::ifstream statm("/proc/self/statm");
-  if (statm.is_open()) {
-    long size, resident, shared, text, lib, data, dt;
-    statm >> size >> resident >> shared >> text >> lib >> data >> dt;
-    statm.close();
-    
-    // Convert to KB - resident set size (RSS) in pages * page size / 1024
-    return static_cast<size_t>(resident * sysconf(_SC_PAGESIZE) / 1024);
-  }
-  return 0;
+#if defined(__linux__)
+    // Linux implementation using /proc/self/status
+    std::ifstream status("/proc/self/status");
+    std::string line;
+    size_t memoryUsage = 0;
+
+    if (status.is_open()) {
+        while (std::getline(status, line)) {
+            if (line.find("VmRSS:") != std::string::npos) {
+                // Extract the number value
+                std::string valueStr = line.substr(line.find_first_of("0123456789"));
+                memoryUsage = std::stoul(valueStr);
+                break;
+            }
+        }
+        status.close();
+        return memoryUsage; // Already in KB
+    }
+    // Fall back to rusage if we can't read from /proc/self/status
+    struct rusage usage;
+    getrusage(RUSAGE_SELF, &usage);
+    return static_cast<size_t>(usage.ru_maxrss);
 #else
-  // Fallback to rusage (which is not as accurate)
-  struct rusage usage;
-  getrusage(RUSAGE_SELF, &usage);
-  return static_cast<size_t>(usage.ru_maxrss);
+    // For macOS and other platforms, use rusage
+    struct rusage usage;
+    getrusage(RUSAGE_SELF, &usage);
+    // On macOS, ru_maxrss is in bytes, so convert to KB
+    #ifdef __APPLE__
+        return static_cast<size_t>(usage.ru_maxrss / 1024);
+    #else
+        return static_cast<size_t>(usage.ru_maxrss); // Already in KB on Linux
+    #endif
 #endif
 }
 
@@ -139,7 +138,7 @@ void BananaConsole::run() {
         prevSysTime = currSysTime;
         prevTime = currentTime;
 
-        // Get current memory usage with the new function
+        // Get current memory usage
         size_t memoryUsage = getCurrentMemoryUsage();
 
         // Print metrics
