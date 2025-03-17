@@ -18,6 +18,13 @@ void BananaConsole::run() {
   int frameCount = 0;
   auto startTime = std::chrono::high_resolution_clock::now();
   bool printMetrics = false;  // Toggle for printing metrics
+  
+  // Store previous CPU time values for delta calculation
+  struct rusage prevUsage;
+  getrusage(RUSAGE_SELF, &prevUsage);
+  auto prevUserTime = prevUsage.ru_utime.tv_sec + prevUsage.ru_utime.tv_usec / 1e6;
+  auto prevSysTime = prevUsage.ru_stime.tv_sec + prevUsage.ru_stime.tv_usec / 1e6;
+  auto prevTime = std::chrono::high_resolution_clock::now();
 
   while (running) {
     try {
@@ -66,15 +73,34 @@ void BananaConsole::run() {
         // Calculate FPS
         double fps = static_cast<double>(frameCount) / elapsedTime.count();
 
-        // Calculate CPU usage
-        struct rusage usage;
-        getrusage(RUSAGE_SELF, &usage);
-        double cpuUsage =
-            (usage.ru_utime.tv_sec + usage.ru_utime.tv_usec / 1e6) * 100.0 /
-            elapsedTime.count();
+        // Calculate CPU usage for this interval only
+        struct rusage currUsage;
+        getrusage(RUSAGE_SELF, &currUsage);
+        
+        // Get current CPU times
+        double currUserTime = currUsage.ru_utime.tv_sec + currUsage.ru_utime.tv_usec / 1e6;
+        double currSysTime = currUsage.ru_stime.tv_sec + currUsage.ru_stime.tv_usec / 1e6;
+        
+        // Calculate real elapsed time
+        auto currentTime = std::chrono::high_resolution_clock::now();
+        double realElapsedSec = std::chrono::duration_cast<std::chrono::microseconds>(
+            currentTime - prevTime).count() / 1e6;
+            
+        // Calculate CPU time used in this interval
+        double userTimeDelta = currUserTime - prevUserTime;
+        double sysTimeDelta = currSysTime - prevSysTime;
+        double cpuTimeDelta = userTimeDelta + sysTimeDelta;
+        
+        // CPU usage percentage (can be >100% on multi-core systems)
+        double cpuUsage = (cpuTimeDelta / realElapsedSec) * 100.0;
+        
+        // Store current values for next iteration
+        prevUserTime = currUserTime;
+        prevSysTime = currSysTime;
+        prevTime = currentTime;
 
         // Calculate memory usage
-        size_t memoryUsage = usage.ru_maxrss;  // in KB
+        size_t memoryUsage = currUsage.ru_maxrss;  // in KB
 
         // Print metrics
         std::cout << std::fixed << std::setprecision(2);
