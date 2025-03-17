@@ -192,10 +192,13 @@ Overall, this organization optimizes clarity, collaboration, and scalability, ma
 
 - **Modifications required to implement it**: To implement this feature, I integrated the `getrusage` function to gather CPU and memory statistics. I designed a toggle mechanism using the 'f' key, allowing users to start and stop the display of performance metrics at will. The metrics are calculated and printed to the console every second when enabled. Debugging involved ensuring that the timing of the metrics was accurate and that the feature did not adversely affect the emulator's performance. The final implementation provided a clear and concise output of performance metrics, enhancing the overall user experience and aiding in future optimization efforts.
 
-### **Extra Feature 2**
+### **Extra Feature 2: Gaussian Blur Feature**
 
-- Description of the feature
-- Modifications required to implement it
+Description of the Feature:
+The Gaussian Blur feature adds a visual effect to the game, making the screen appear blurry. This effect can be toggled on and off by pressing the "Q" key during gameplay. When enabled, the blur is applied dynamically to the screen, creating a smooth and visually appealing effect. Pressing "Q" again disables the blur, returning the screen to its original state.
+
+Modifications Required to Implement It:
+To implement the Gaussian Blur, changes were made in bananaGPU.cpp and bananaGPU.h. A blurEnabled boolean variable was added to track whether the blur effect is active. The toggleBlur function was implemented to toggle this variable when the "Q" key is pressed, and the processEvents method was updated to handle the "Q" key input. The applyGaussianBlur function was created to apply a 5x5 Gaussian kernel to the screen's pixel buffer, blurring the image. Finally, the render function was modified to call applyGaussianBlur if blurEnabled is true, integrating the blur effect into the rendering pipeline.
 
 ---
 
