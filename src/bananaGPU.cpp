@@ -4,7 +4,8 @@
 #include "bananaMemory.h"
 
 BananaGPU::BananaGPU()
-    : memory(nullptr), window(nullptr), renderer(nullptr), texture(nullptr) {
+    : memory(nullptr), window(nullptr), renderer(nullptr), texture(nullptr), 
+      isRecording(false), ffmpegPipe(nullptr), frameCount(0) {
     
     // Initialize SDL
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -45,6 +46,11 @@ BananaGPU::BananaGPU()
 }
 
 BananaGPU::~BananaGPU() {
+    // Stop recording if active
+    if (isRecording) {
+        stopRecording();
+    }
+    
     if (texture) SDL_DestroyTexture(texture);
     if (renderer) SDL_DestroyRenderer(renderer);
     if (window) SDL_DestroyWindow(window);
@@ -88,6 +94,10 @@ void BananaGPU::render() {
     SDL_RenderClear(renderer);
     SDL_RenderCopy(renderer, texture, nullptr, nullptr);
     SDL_RenderPresent(renderer);
+    
+    if (isRecording) {
+        recordFrame();
+    }
 }
 
 bool BananaGPU::processEvent(const SDL_Event& event) {
@@ -153,4 +163,94 @@ void BananaGPU::renderBox(int x, int y, int width, int height) {
             pixels[idx] = 0xFFFFFFFF; // White color
         }
     }
+}
+
+// Implementation of video recording methods
+bool BananaGPU::isRecordingActive() const {
+    return isRecording;
+}
+
+void BananaGPU::initRecording(const std::string& filename) {
+    // Initialize recording variables
+    isRecording = false;
+    recordingFilename = filename;
+    frameCount = 0;
+    ffmpegPipe = nullptr;
+    
+    // Build FFmpeg command with appropriate parameters for high-quality MP4
+    // Using BGRA pixel format to match SDL surface format
+    char ffmpegCmd[512];
+    snprintf(ffmpegCmd, sizeof(ffmpegCmd),
+             "ffmpeg -y -f rawvideo -vcodec rawvideo -pix_fmt bgra "
+             "-s %dx%d -r 30 -i - -c:v libx264 -preset medium -crf 18 "
+             "-pix_fmt yuv420p %s",
+             displayWidth * scale, displayHeight * scale, filename.c_str());
+    
+    std::cout << "FFmpeg command: " << ffmpegCmd << std::endl;
+    
+    // Open pipe to FFmpeg process
+    ffmpegPipe = popen(ffmpegCmd, "w");
+    
+    if (!ffmpegPipe) {
+        std::cerr << "Failed to start FFmpeg for recording" << std::endl;
+        return;
+    }
+    
+    isRecording = true;
+    std::cout << "Started recording to " << filename << std::endl;
+}
+
+void BananaGPU::recordFrame() {
+    if (!isRecording || !ffmpegPipe) {
+        return;
+    }
+    
+    // Create a surface from the renderer to capture the exact pixels being displayed
+    SDL_Rect rect = {0, 0, displayWidth * scale, displayHeight * scale};
+    SDL_Surface* surface = SDL_CreateRGBSurface(0, rect.w, rect.h, 32, 
+                                              0x00FF0000, 
+                                              0x0000FF00, 
+                                              0x000000FF, 
+                                              0xFF000000);
+    
+    if (!surface) {
+        std::cerr << "Failed to create surface for recording: " << SDL_GetError() << std::endl;
+        return;
+    }
+    
+    // Read pixels from the renderer
+    if (SDL_RenderReadPixels(renderer, &rect, surface->format->format, surface->pixels, surface->pitch) != 0) {
+        std::cerr << "Failed to read pixels from renderer: " << SDL_GetError() << std::endl;
+        SDL_FreeSurface(surface);
+        return;
+    }
+    
+    // Write the frame data to the FFmpeg pipe
+    fwrite(surface->pixels, 1, surface->pitch * surface->h, ffmpegPipe);
+    
+    // Clean up
+    SDL_FreeSurface(surface);
+    frameCount++;
+}
+
+void BananaGPU::stopRecording() {
+    if (!isRecording || !ffmpegPipe) {
+        return;
+    }
+    
+    // Close the pipe to FFmpeg
+    pclose(ffmpegPipe);
+    ffmpegPipe = nullptr;
+    isRecording = false;
+    
+    std::cout << "Stopped recording. Saved " << frameCount << " frames to " 
+              << recordingFilename << std::endl;
+}
+
+void BananaGPU::startRecording(const std::string& filename) {
+    if (isRecording) {
+        stopRecording();
+    }
+    
+    initRecording(filename);
 }
