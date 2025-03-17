@@ -1,7 +1,9 @@
 #include "bananaLogger.h"
 
 BananaLogger::BananaLogger(BananaConsole* console, bool enabled, LogLevel level)
-    : console(console), loggingEnabled(enabled), minLogLevel(enabled ? level : LogLevel::NONE) {}
+    : console(console),
+      loggingEnabled(enabled),
+      minLogLevel(enabled ? level : LogLevel::NONE) {}
 
 std::string BananaLogger::logLevelToString(LogLevel level) {
   switch (level) {
@@ -20,17 +22,13 @@ std::string BananaLogger::logLevelToString(LogLevel level) {
   }
 }
 
-void BananaLogger::setLogLevel(LogLevel level) {
-  minLogLevel = level;
-}
+void BananaLogger::setLogLevel(LogLevel level) { minLogLevel = level; }
 
-void BananaLogger::setLogging(bool enabled) {
-  loggingEnabled = enabled;
-}
+void BananaLogger::setLogging(bool enabled) { loggingEnabled = enabled; }
 
-void BananaLogger::log(LogLevel level, const std::string &message) {
-    if (!loggingEnabled || level < minLogLevel) {
-        return;
-    }
-    std::cout << "[" << logLevelToString(level) << "] " << message << std::endl;
+void BananaLogger::log(LogLevel level, const std::string& message) {
+  if (!loggingEnabled || level < minLogLevel) {
+    return;
+  }
+  std::cout << "[" << logLevelToString(level) << "] " << message << std::endl;
 }

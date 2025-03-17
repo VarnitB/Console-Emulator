@@ -1,8 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 
 #include "sdl_wrapper.h"
+
+// Forward declaration
+class InputRecorder;
 
 // Controller button bit positions as expected by SLUG programs
 namespace ControllerMask {
@@ -19,6 +23,7 @@ constexpr uint8_t A = 0x80;       // Bit 7
 class BananaController {
  private:
   uint8_t controllerState;
+  std::shared_ptr<InputRecorder> inputRecorder;
 
  public:
   BananaController();
@@ -28,4 +33,7 @@ class BananaController {
 
   // Get the current controller state
   [[nodiscard]] uint8_t getState() const;
+
+  // Set the input recorder
+  void setInputRecorder(std::shared_ptr<InputRecorder> recorder);
 };

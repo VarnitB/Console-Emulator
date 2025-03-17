@@ -7,8 +7,8 @@
 #include <unordered_map>
 
 #include "bananaConsole.h"
-#include "common.h"
 #include "bananaGPU.h"
+#include "common.h"
 
 BananaCPU::BananaCPU(BananaConsole *console) : console(console), pc(0x8000) {
   // Initialize registers to zero (now as signed integers)
@@ -221,10 +221,11 @@ void BananaCPU::execRType(uint32_t instruction) {
     if (iIt != iTypeOpTable.end()) {
       // Fix: Use the lower 16 bits of the instruction for immediate value
       uint16_t constructedImm = instruction & 0xFFFF;
-      
+
       // If this is an ADDI instruction to register 0, skip it
       if (function == iTypeOpcode::ADDI && reg_b == 0) {
-        std::cout << "Skipping ADDI targeting r0 at PC 0x" << std::hex << pc << std::dec << std::endl;
+        std::cout << "Skipping ADDI targeting r0 at PC 0x" << std::hex << pc
+                  << std::dec << std::endl;
         // Don't execute the instruction but make sure to advance PC
         return;
       }
@@ -280,13 +281,14 @@ void BananaCPU::ADDI(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {
     // Sign extend the immediate value properly
     int32_t signedImm = static_cast<int16_t>(immediate);
     registers[reg_b] = registers[reg_a] + signedImm;
-    
+
     /* Debug output for significant operations
-    std::cout << "ADDI r" << reg_b << " = r" << reg_a << "(" << registers[reg_a] 
+    std::cout << "ADDI r" << reg_b << " = r" << reg_a << "(" << registers[reg_a]
               << ") + " << signedImm << " = " << registers[reg_b] << std::endl;
               */
   } else {
-    std::cout << "Ignoring ADDI targeting r0 (hardwired zero register)" << std::endl;
+    std::cout << "Ignoring ADDI targeting r0 (hardwired zero register)"
+              << std::endl;
   }
 }
 void BananaCPU::L8U(uint32_t reg_a, uint32_t reg_b, uint32_t immediate) {

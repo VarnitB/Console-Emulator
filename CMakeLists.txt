@@ -22,7 +22,6 @@ include_directories(src ${SDL2_INCLUDE_DIRS})
 # Source files
 file(GLOB SRC_FILES 
     src/*.cpp
-    src/gpu/*.cpp
 )
 
 # Define executable

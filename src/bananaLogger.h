@@ -19,7 +19,7 @@ class BananaLogger {
  public:
   BananaLogger(BananaConsole *console, bool enabled = true,
                LogLevel level = LogLevel::DEBUG);
-//   void configureLogging(bool enabled, LogLevel level = LogLevel::DEBUG);
+  //   void configureLogging(bool enabled, LogLevel level = LogLevel::DEBUG);
 
   void setLogLevel(LogLevel level);
 
