@@ -40,8 +40,9 @@ Each member contributed significantly to the success of this project.
 
 ### **Kevin Korukonda**
 
-- Contribution 1
-- Contribution 2
+- Fixed flickering, lag, and freezing in the snake game by optimizing the rendering pipeline in bananaGPU.cpp, implementing frame rate control, and improving the placeFood function and collision detection logic.
+- Collaborated with Varnit to resolve controller input issues in bananaController.cpp, ensuring all keys, including "X," worked correctly by handling SDL_KEYDOWN and SDL_KEYUP events.
+- Added a toggleable Gaussian Blur effect in bananaGPU.cpp using a 5x5 kernel, integrated into the rendering pipeline, and activated with the "Q" key.
 
 ### **Pranav Purathepparambil**
 
