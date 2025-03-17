@@ -253,13 +253,15 @@ To implement the Gaussian Blur, changes were made in bananaGPU.cpp and bananaGPU
 
 ### **Things We Liked:**
 
-- [Point 1]
-- [Point 2]
+- Creativity in Extra Features: One of the enjoyable aspects of the project was the freedom we had to implement extra features. This allowed us to get creative and enhance the emulator beyond its basic functionality. For instance, the addition of the performance metrics feature was a fun addition that also provided insights into the emulator's performance. In addition, the blur feature was also fun to implement and see it work although it has no real use. We like how the permission to add features enhanced the project's engagement even further.
+- Team Collaboration and Individual Focus: Working as a team was another fun aspect. We effectively communicated and collaborated on various components, which let us improve on our individual and teamwork skills. Each team member was able to hone in on their specific section of the emulator, allowing us to focusa on and refine our respective tasks. It was exciting to see everything connect and work seamlessly after merging our contributions and testing the finished project. This made the final product feel like a true team achievement.
+
 
 ### **Things We Disliked:**
 
-- [Point 1]
-- [Point 2]
+- Debugging Challenges: One of the more frustrating aspects of the project was the debugging process, particularly when it came to resolving issues related to the controller input. We encountered several challenging bugs like the "A" button not working as intended. This took a long time to fix but we finally figured out it was a signed/unsigned issue and made changes accordingly to let this one button work.
+-- Time Management: Another challenge we faced was managing our time effectively throughout the project. With multiple components to develop and integrate, it was easy to underestimate the time required for debugging and testing. This sometimes led to last-minute rushes to meet the check-ins, which added unnecessary stress. This was also because we had other projects from other classes, which made it even harder to manage our own time. Another reason for this is the time conflcit between our schedules, so the weekly mandatory section was really helpful.
+
 
 ### **How This Project Reinforced Course Topics**
 
