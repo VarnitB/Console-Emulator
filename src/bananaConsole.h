@@ -25,6 +25,9 @@ class BananaConsole {
     // Connect GPU to memory
     gpu.setMemory(&memory);
   }
-  // BananaConsole(const std::string &filename) : memory(this, filename),
-  // cpu(this), logger(this) {}
+  
+  // Add destructor to ensure proper shutdown
+  ~BananaConsole() {
+    // Nothing specific needed here as components handle their own cleanup
+  }
 };
