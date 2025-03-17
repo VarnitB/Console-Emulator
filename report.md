@@ -43,8 +43,9 @@ Each member contributed significantly to the success of this project.
 - Code Cleanup (Post–Check-In 2): Facilitated refactoring to enhance code consistency, maintainability, and overall project organization.  
 
 ### **Varnit Balivada**  
-- Contribution 1  
-- Contribution 2  
+- Controller Implementation: Led the implementation of the controller functionality, resolving an issue with the 'A' button due to a signed/unsigned mismatch in the state representation.  
+- Performance Metrics Feature: Developed a feature to monitor and display FPS, CPU usage, and memory usage in real-time, providing insights into emulator performance.  
+- Code Cleanup: Conducted a thorough cleanup of the codebase to enhance readability and maintainability, ensuring no new bugs were introduced prior to submission.
 
 ---
 
@@ -83,7 +84,14 @@ Description of the issue/feature, approach taken, debugging process, and final s
 
 
 ### **Varnit Balivada**  
-Description of the issue/feature, approach taken, debugging process, and final solution.  
+1. **Controller Implementation**  
+   I led the implementation of the controller functionality in the `BananaController` class. The initial challenge was to ensure that the controller could accurately capture and process multiple key presses simultaneously. During development, we encountered an issue where the 'A' button was not functioning as expected. After debugging, we discovered that the problem stemmed from a signed/unsigned issue in the state representation. I corrected this by ensuring that the `controllerState` was consistently treated as an unsigned value, allowing for proper bitwise operations. Debugging involved testing with various key combinations to ensure responsiveness and accuracy. The final solution provided an input handling mechanism that allowed players to control the game using the keyboard.
+
+2. **Performance Metrics Feature**  
+   I developed the performance metrics feature to monitor and display FPS, CPU usage, and memory usage in real-time within the `BananaConsole` class. I utilized the `getrusage` function to gather CPU and memory statistics and implemented a toggle mechanism using the 'f' key for user control. The metrics are calculated and printed to the console every second when enabled. The final implementation provided insights into the emulator's performance, which may help in optimization efforts for future games being played on the emulator.
+
+3. **Code Cleanup Prior to Submission**  
+   I helped clean up the codebase to improve readability and maintainability. This involved refactoring functions across various classes, including `BananaCPU` and `BananaGPU`, to ensure consistent naming conventions and remove redundant logic. The challenge was to make sure that the cleanup did not introduce new bugs or alter existing functionality.
 
 ---
 
@@ -140,9 +148,10 @@ Overall, this organization optimizes clarity, collaboration, and scalability, ma
 ---
 
 ## Extra Features and Their Impact  
-### **Extra Feature 1**  
-- Description of the feature  
-- Modifications required to implement it  
+### **Performance Metrics Feature**  
+- **Description of the feature**: The performance metrics feature was implemented to monitor and display key performance indicators such as Frames Per Second (FPS), CPU usage, and memory usage in real-time. This feature provides insights into the emulator's performance.
+
+- **Modifications required to implement it**: To implement this feature, I integrated the `getrusage` function to gather CPU and memory statistics. I designed a toggle mechanism using the 'f' key, allowing users to start and stop the display of performance metrics at will. The metrics are calculated and printed to the console every second when enabled. Debugging involved ensuring that the timing of the metrics was accurate and that the feature did not adversely affect the emulator's performance. The final implementation provided a clear and concise output of performance metrics, enhancing the overall user experience and aiding in future optimization efforts.
 
 ### **Extra Feature 2**  
 - Description of the feature  
