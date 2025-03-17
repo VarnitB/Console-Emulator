@@ -1,128 +1,156 @@
 #include "bananaGPU.h"
-
 #include <iostream>
-
+#include <algorithm>
 #include "bananaMemory.h"
 
 BananaGPU::BananaGPU()
     : memory(nullptr), window(nullptr), renderer(nullptr), texture(nullptr) {
-  // Initialize SDL
-  if (SDL_Init(SDL_INIT_VIDEO) < 0) {
-    std::cerr << "SDL could not initialize! SDL_Error: " << SDL_GetError()
-              << std::endl;
-    return;
-  }
+    
+    // Initialize SDL
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        std::cerr << "SDL init failed: " << SDL_GetError() << "\n";
+        return;
+    }
 
-  // Create window
-  window = SDL_CreateWindow("Banana CPU Emulator", SDL_WINDOWPOS_UNDEFINED,
-                            SDL_WINDOWPOS_UNDEFINED, displayWidth * scale,
-                            displayHeight * scale, SDL_WINDOW_SHOWN);
+    // Create window
+    window = SDL_CreateWindow("Banana GPU",
+                             SDL_WINDOWPOS_CENTERED,
+                             SDL_WINDOWPOS_CENTERED,
+                             displayWidth * scale,
+                             displayHeight * scale,
+                             SDL_WINDOW_SHOWN);
+    if (!window) {
+        std::cerr << "Window creation failed: " << SDL_GetError() << "\n";
+        return;
+    }
 
-  if (!window) {
-    std::cerr << "Window could not be created! SDL_Error: " << SDL_GetError()
-              << std::endl;
-    return;
-  }
+    // Create renderer
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    if (!renderer) {
+        std::cerr << "Renderer creation failed: " << SDL_GetError() << "\n";
+        return;
+    }
 
-  // Create renderer
-  renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
-  if (!renderer) {
-    std::cerr << "Renderer could not be created! SDL_Error: " << SDL_GetError()
-              << std::endl;
-    return;
-  }
+    // Create texture
+    texture = SDL_CreateTexture(renderer,
+                               SDL_PIXELFORMAT_RGBA8888,
+                               SDL_TEXTUREACCESS_STREAMING,
+                               displayWidth,
+                               displayHeight);
+    if (!texture) {
+        std::cerr << "Texture creation failed: " << SDL_GetError() << "\n";
+    }
 
-  // Create texture
-  texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
-                              SDL_TEXTUREACCESS_STREAMING, displayWidth,
-                              displayHeight);
-
-  if (!texture) {
-    std::cerr << "Texture could not be created! SDL_Error: " << SDL_GetError()
-              << std::endl;
-    return;
-  }
-
-  // Clear pixels
-  clear();
+    clear();
 }
 
 BananaGPU::~BananaGPU() {
-  // Clean up SDL resources
-  if (texture) {
-    SDL_DestroyTexture(texture);
-  }
-  if (renderer) {
-    SDL_DestroyRenderer(renderer);
-  }
-  if (window) {
-    SDL_DestroyWindow(window);
-  }
-  SDL_Quit();
+    if (texture) SDL_DestroyTexture(texture);
+    if (renderer) SDL_DestroyRenderer(renderer);
+    if (window) SDL_DestroyWindow(window);
+    SDL_Quit();
 }
 
-void BananaGPU::setMemory(BananaMemory* const mem) { memory = mem; }
+void BananaGPU::setMemory(BananaMemory* const mem) {
+    memory = mem;
+}
 
 uint32_t BananaGPU::colorToRGBA(const uint8_t color) const {
-  const uint8_t red = ((color >> 4) & 0x3) * 85;    // Scale 0-3 to 0-255
-  const uint8_t green = ((color >> 2) & 0x3) * 85;  // Scale 0-3 to 0-255
-  const uint8_t blue = (color & 0x3) * 85;          // Scale 0-3 to 0-255
-
-  // Create RGBA value (full alpha)
-  return (red << 24) | (green << 16) | (blue << 8) | 0xFF;
+    const uint8_t r = ((color >> 4) & 0x3) * 85;
+    const uint8_t g = ((color >> 2) & 0x3) * 85;
+    const uint8_t b = (color & 0x3) * 85;
+    return (r << 24) | (g << 16) | (b << 8) | 0xFF;
 }
 
 void BananaGPU::updateFrameBuffer() {
-  if (!memory) return;
+    if (!memory) return;
 
-  // Read VRAM and update the frame buffer
-  for (int y = 0; y < displayHeight; y++) {
-    for (int x = 0; x < displayWidth; x++) {
-      // Calculate pixel address in VRAM according to spec:
-      // pixel_index = x + (y * 64)
-      // pixel_offset = 1 * pixel_index
-      // address = 0x6100 + pixel_offset
-      const int pixel_index = x + (y * displayWidth);
-      const uint16_t vram_addr = 0x6100 + pixel_index;
-
-      // Read the color byte from memory
-      const uint8_t color_byte = memory->l8u(vram_addr);
-
-      // Convert to RGBA and store in pixel buffer
-      pixels[pixel_index] = colorToRGBA(color_byte);
+    for (int y = 0; y < displayHeight; ++y) {
+        for (int x = 0; x < displayWidth; ++x) {
+            const int idx = y * displayWidth + x;
+            pixels[idx] = colorToRGBA(memory->l8u(VRAM_BASE + idx));
+        }
     }
-  }
 }
 
 void BananaGPU::render() {
-  if (!renderer || !texture) return;
+    if (!renderer || !texture) return;
 
-  // Update the frame buffer from VRAM
-  updateFrameBuffer();
+    updateFrameBuffer();
 
-  // Update texture with pixel data
-  SDL_UpdateTexture(texture, nullptr, pixels, displayWidth * sizeof(uint32_t));
+    if (blurEnabled) {
+        applyGaussianBlur();
+        SDL_UpdateTexture(texture, nullptr, blurPixels, displayWidth * sizeof(uint32_t));
+    } else {
+        SDL_UpdateTexture(texture, nullptr, pixels, displayWidth * sizeof(uint32_t));
+    }
 
-  // Clear renderer
-  SDL_RenderClear(renderer);
-
-  // Render texture to screen
-  SDL_RenderCopy(renderer, texture, nullptr, nullptr);
-
-  // Update screen
-  SDL_RenderPresent(renderer);
+    SDL_RenderClear(renderer);
+    SDL_RenderCopy(renderer, texture, nullptr, nullptr);
+    SDL_RenderPresent(renderer);
 }
 
-bool BananaGPU::processEvents() {
-  SDL_Event event;
-  while (SDL_PollEvent(&event)) {
-    if (event.type == SDL_QUIT) {
-      return false;  // Signal to quit
+bool BananaGPU::processEvent(const SDL_Event& event) {
+    if (event.type == SDL_QUIT) return false;
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_q) {
+        toggleBlur();
     }
-  }
-  return true;  // Continue running
+    return true; // Continue running
 }
 
 void BananaGPU::clear() {
-  std::fill_n(pixels, displayWidth * displayHeight, 0xFF000000);
+    std::fill_n(pixels, displayWidth * displayHeight, 0xFF000000);
+    std::fill_n(blurPixels, displayWidth * displayHeight, 0xFF000000);
+}
+
+void BananaGPU::applyGaussianBlur() {
+    constexpr float kernel[5][5] = {
+        {0.003f, 0.013f, 0.022f, 0.013f, 0.003f},
+        {0.013f, 0.059f, 0.097f, 0.059f, 0.013f},
+        {0.022f, 0.097f, 0.159f, 0.097f, 0.022f},
+        {0.013f, 0.059f, 0.097f, 0.059f, 0.013f},
+        {0.003f, 0.013f, 0.022f, 0.013f, 0.003f}
+    };
+
+    for (int y = 0; y < displayHeight; ++y) {
+        for (int x = 0; x < displayWidth; ++x) {
+            float r = 0, g = 0, b = 0;
+
+            for (int ky = -2; ky <= 2; ++ky) {
+                for (int kx = -2; kx <= 2; ++kx) {
+                    const int sx = std::clamp(x + kx, 0, displayWidth - 1);
+                    const int sy = std::clamp(y + ky, 0, displayHeight - 1);
+                    const uint32_t color = pixels[sy * displayWidth + sx];
+
+                    const float weight = kernel[ky + 2][kx + 2];
+                    r += ((color >> 24) & 0xFF) * weight;
+                    g += ((color >> 16) & 0xFF) * weight;
+                    b += ((color >> 8) & 0xFF) * weight;
+                }
+            }
+
+            blurPixels[y * displayWidth + x] =
+                (static_cast<uint8_t>(r) << 24) |
+                (static_cast<uint8_t>(g) << 16) |
+                (static_cast<uint8_t>(b) << 8) | 0xFF;
+        }
+    }
+}
+
+void BananaGPU::toggleBlur() {
+    blurEnabled = !blurEnabled;
+}
+
+void BananaGPU::renderBox(int x, int y, int width, int height) {
+    const int startX = std::clamp(x, 0, displayWidth - 1);
+    const int startY = std::clamp(y, 0, displayHeight - 1);
+    const int endX = std::clamp(x + width, 0, displayWidth);
+    const int endY = std::clamp(y + height, 0, displayHeight);
+
+    for (int row = startY; row < endY; ++row) {
+        for (int col = startX; col < endX; ++col) {
+            const int idx = row * displayWidth + col;
+            pixels[idx] = 0xFFFFFFFF; // White color
+        }
+    }
 }

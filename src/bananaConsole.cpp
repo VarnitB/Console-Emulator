@@ -1,53 +1,51 @@
 #include "bananaConsole.h"
-
 #include <chrono>
 #include <iostream>
 #include <thread>
-
 #include "common.h"
 #include "bananaGPU.h"
 
 void BananaConsole::run() {
-  this->useCPU().reset();
+    this->useCPU().reset();
+    const std::chrono::microseconds frameTime(FRAME_TIME_MICRO_S);
+    bool running = true;
 
-  // this->useLogger().log(LogLevel::ERROR, "inside run loop, SHOULD SHOW");
+    while (running) {
+        try {
+            auto frameStart = std::chrono::high_resolution_clock::now();
 
+            // Unified event processing
+            SDL_Event event;
+            while (SDL_PollEvent(&event)) {
+                // Process GPU events (Q key and window close)
+                if (!this->useGPU().processEvent(event)) {
+                    running = false;
+                }
+                
+                // Process controller inputs
+                this->useCPU().getController().processEvent(event);
+            }
 
-  // Target frame rate: 60 FPS
-  const std::chrono::microseconds frameTime(
-      FRAME_TIME_MICRO_S);  // ~16.667 ms per frame
+            // Update game logic
+            this->useCPU().loop();
 
-  bool running = true;
-  while (running) {
-    try {
-      auto frameStart = std::chrono::high_resolution_clock::now();
+            // Render graphics
+            this->useGPU().render();
 
-      // Process events and update controller, we first check if the user wants to exit
-      // if not we assume they want to do controller input, SDLWinExit will call processEvent itself
-      running = this->useCPU().SDLWinExit();
+            // Maintain frame rate
+            auto frameEnd = std::chrono::high_resolution_clock::now();
+            auto frameDuration = 
+                std::chrono::duration_cast<std::chrono::microseconds>(frameEnd - frameStart);
 
-      // Run one iteration of the game loop
-      this->useCPU().loop();
-
-      // Render the frame
-      this->useGPU().render();
-
-      // Calculate time spent on this frame
-      auto frameEnd = std::chrono::high_resolution_clock::now();
-      auto frameDuration =
-          std::chrono::duration_cast<std::chrono::microseconds>(frameEnd -
-                                                                frameStart);
-
-      // Sleep to maintain target frame rate if we finished early
-      if (frameDuration < frameTime) {
-        std::this_thread::sleep_for(frameTime - frameDuration);
-      }
-    } catch (const std::exception &e) {
-      std::cerr << "Error in main loop: " << e.what() << std::endl;
-      break;
-    } catch (...) {
-      std::cerr << "Unknown error in main loop" << std::endl;
-      break;
+            if (frameDuration < frameTime) {
+                std::this_thread::sleep_for(frameTime - frameDuration);
+            }
+        } catch (const std::exception &e) {
+            std::cerr << "Error in main loop: " << e.what() << std::endl;
+            break;
+        } catch (...) {
+            std::cerr << "Unknown error in main loop" << std::endl;
+            break;
+        }
     }
-  }
 }
