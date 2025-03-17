@@ -30,8 +30,9 @@ Each member contributed significantly to the success of this project.
 
 ### **Prasanth Dendukuri**
 
-- Contribution 1
-- Contribution 2
+- Implemented the GPU architecture through `bananaGPU.cpp` and `bananaGPU.h`, establishing the core rendering pipeline for the console with SDL integration
+- Built the rendering system that handles various SLUG files (input.slug, box.slug, snake.slug) and displays them on screen with proper scaling
+- Added the extra screen recording feature using FFmpeg integration that captures gameplay in MP4 format
 
 ### **Jaskaran Singh**
 
@@ -65,7 +66,15 @@ Each member contributed significantly to the success of this project.
 
 ### **Prasanth Dendukuri**
 
-Description of the issue/feature, approach taken, debugging process, and final solution.
+1. **GPU Architecture and SDL Integration**  
+I designed and implemented the complete GPU architecture for the Banana Console, which serves as the visual interface between the emulator and the user. The challenge was to create a system that could efficiently translate the console's internal memory representation into a visual display. I approached this by first establishing a solid foundation with SDL (Simple DirectMedia Layer), setting up the window and renderer.
+2. **SLUG File Rendering and Memory Integration**  
+   A significant challenge was ensuring that various SLUG files (input.slug, box.slug, snake.slug) could be properly loaded and displayed. I implemented the memory interface that communicates with the BananaMemory system through the VRAM base address (0x6100).
+3. **Screen Recording Feature**  
+   As an extra feature, I implemented screen recording that allows users to capture their gameplay sessions. This was technically challenging as it required integrating with external tools while maintaining the emulator's performance. I solved this by creating a pipe-based interface to FFmpeg, which handles the video encoding process.  
+   The implementation in `bananaGPU.cpp` includes methods for starting, stopping, and managing the recording process. Each frame is captured at the native resolution, then scaled and encoded into a high-quality MP4 file at 30fps. I optimized the recording process to minimize performance impact during gameplay, ensuring that the recording feature doesn't interfere with the user experience. The recording can be toggled on and off through a build flag, giving users flexibility in capturing their sessions.
+
+
 
 ### **Jaskaran Singh**
 
@@ -81,17 +90,6 @@ Description of the issue/feature, approach taken, debugging process, and final s
 
 3. **Fixing Freezing**  
    The freezing issue occurred when the snake ate food, and the game would stop responding. After debugging, I identified that the placeFood function in bananaGPU.cpp was entering an infinite loop when trying to place food in a valid position. To fix this, I added a retry limit to the function and ensured that it exited gracefully if a valid position could not be found. I also improved the collision detection logic in bananaMemory.cpp to prevent the snake from colliding with itself or the boundaries, which could also cause the game to freeze. These changes ensured that the game continued running smoothly after the snake ate food.
-
-4. **Controller Input Fixes**  
-   Varnit and I worked together to fix the controller input issues in bananaController.cpp. Initially, certain keys, especially the "X" key, were not being recognized by the game. After investigating, we found that the processEvent function was not correctly mapping SDL key codes to the corresponding controller states. To fix this, we updated the key mapping logic to ensure that all keys, including "X," were properly handled.
-
-   Additionally, we noticed that the controller state was not being reset correctly when keys were released, which caused unpredictable behavior in the game. To address this, we modified the processEvent function to handle both SDL_KEYDOWN and SDL_KEYUP events. This ensured that the controller state accurately reflected the current state of the keys. After testing the changes extensively, we confirmed that all keys, including "X," worked as expected. This collaboration improved the responsiveness and reliability of the controller input.
-
-5. **Gaussian Blur**
-   To implement the Gaussian Blur feature, I made changes in bananaGPU.cpp and bananaGPU.h. The goal was to create a toggleable blur effect that could be activated by pressing the "Q" key. First, I added a blurEnabled boolean variable in bananaGPU.h to track whether the blur effect was active. I also implemented a toggleBlur function to toggle this variable and log the current state. This function was called in the processEvents method whenever the "Q" key was pressed.
-
-6. **Gaussian Blur Algorithm**
-   The Gaussian Blur algorithm was implemented in the applyGaussianBlur function in bananaGPU.cpp. I used a 5x5 Gaussian kernel to process the screen's pixel buffer. The algorithm applied the kernel to each pixel, calculating the weighted average of the surrounding pixels to create the blur effect. The processed pixels were stored in a temporary buffer and then copied back to the main pixel buffer. This ensured that the blur effect was applied dynamically during rendering.
 
 ### **Pranav Purathepparambil**
 
@@ -125,6 +123,19 @@ Description of the issue/feature, approach taken, debugging process, and final s
 
 3. **Code Cleanup Prior to Submission**  
    I helped clean up the codebase to improve readability and maintainability. This involved refactoring functions across various classes, including `BananaCPU` and `BananaGPU`, to ensure consistent naming conventions and remove redundant logic. The challenge was to make sure that the cleanup did not introduce new bugs or alter existing functionality.
+
+### **Kevin Korukonda**
+
+1. **Controller Input Fixes**  
+   Varnit and I worked together to fix the controller input issues in bananaController.cpp. Initially, certain keys, especially the "X" key, were not being recognized by the game. After investigating, we found that the processEvent function was not correctly mapping SDL key codes to the corresponding controller states. To fix this, we updated the key mapping logic to ensure that all keys, including "X," were properly handled.
+
+   Additionally, we noticed that the controller state was not being reset correctly when keys were released, which caused unpredictable behavior in the game. To address this, we modified the processEvent function to handle both SDL_KEYDOWN and SDL_KEYUP events. This ensured that the controller state accurately reflected the current state of the keys. After testing the changes extensively, we confirmed that all keys, including "X," worked as expected. This collaboration improved the responsiveness and reliability of the controller input.
+
+2. **Gaussian Blur**
+   To implement the Gaussian Blur feature, I made changes in bananaGPU.cpp and bananaGPU.h. The goal was to create a toggleable blur effect that could be activated by pressing the "Q" key. First, I added a blurEnabled boolean variable in bananaGPU.h to track whether the blur effect was active. I also implemented a toggleBlur function to toggle this variable and log the current state. This function was called in the processEvents method whenever the "Q" key was pressed.
+
+3. **Gaussian Blur Algorithm**
+   The Gaussian Blur algorithm was implemented in the applyGaussianBlur function in bananaGPU.cpp. I used a 5x5 Gaussian kernel to process the screen's pixel buffer. The algorithm applied the kernel to each pixel, calculating the weighted average of the surrounding pixels to create the blur effect. The processed pixels were stored in a temporary buffer and then copied back to the main pixel buffer. This ensured that the blur effect was applied dynamically during rendering.
 
 ---
 
@@ -197,6 +208,17 @@ The Gaussian Blur feature adds a visual effect to the game, making the screen ap
 
 Modifications Required to Implement It:
 To implement the Gaussian Blur, changes were made in bananaGPU.cpp and bananaGPU.h. A blurEnabled boolean variable was added to track whether the blur effect is active. The toggleBlur function was implemented to toggle this variable when the "Q" key is pressed, and the processEvents method was updated to handle the "Q" key input. The applyGaussianBlur function was created to apply a 5x5 Gaussian kernel to the screen's pixel buffer, blurring the image. Finally, the render function was modified to call applyGaussianBlur if blurEnabled is true, integrating the blur effect into the rendering pipeline.
+
+### **Extra Feature 3: Screen Recoding Gameplay**
+**Technical implementation**: 
+  - The recording functionality is implemented in the `BananaGPU` class with several key components:
+    - A pipe-based interface to FFmpeg that handles video encoding
+    - Frame capture system integrated with the rendering pipeline
+    - Buffer management to minimize performance impact during recording
+  - The implementation uses the `popen()` function to create a pipe to an FFmpeg process, which receives raw frame data and encodes it into an MP4 file
+  - Each frame is captured at the native resolution (64x60 pixels), then scaled to the display size (640x600) while maintaining the original pixel art aesthetic
+  - The video is encoded at 30 frames per second using the H.264 codec (libx264) with medium preset and high quality settings (CRF 18)
+  - The pixel format is converted from BGRA (used by SDL) to YUV420p for optimal video compression
 
 ---
 
