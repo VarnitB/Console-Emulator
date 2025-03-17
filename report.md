@@ -86,15 +86,14 @@ I designed and implemented the complete GPU architecture for the Banana Console,
    I collaborated with Prasanth on developing the initial GPU framework, focusing on refining his original implementation. During this work, I identified and fixed a critical CPU program counter error that was causing synchronization issues between the CPU and GPU. The bug was particularly challenging because it manifested intermittently - sometimes the program would run correctly, other times it would fail. By tracing through the execution flow, I discovered that the program counter wasn't being properly incremented in certain edge cases, which affected how the GPU received and processed instructions. Fixing this issue required a careful refactoring of the counter management logic in the CPU class while ensuring it maintained proper communication with the GPU components.
 
 2. **Controller Implementation Debugging**  
-   When Kevin and Varnit implemented the controller functionality, we found that the 'A' button wasn't responding consistently in games. I debugged the issue by analyzing the event handling in the controller implementation and discovered a subtle state management problem. The key issue was that the controller state wasn't properly being read properly as the "A" value was a top bit that was being signed off. I modified the controller code to correctly handle this and ensure that each key state was individually tracked, and would work in unison when
+   When Kevin and Varnit implemented the controller functionality, we found that the 'A' button wasn't responding consistently in games. I debugged the issue by analyzing the event handling in the controller implementation and discovered a subtle state management problem. The key issue was that the controller state wasn't being read properly as the "A" value was a top bit that was being signed off. I modified the controller code to correctly handle this and ensure that each key state was individually tracked, and would work in unison when
    other keys were pressed.
 
 3. **Image Loading for Check-In 2**  
-   For our second milestone, we needed to properly display images from slug files. I identified and fixed several issues in the GPU implementation that prevented proper loading of VRAM data. The problem was in an instruction
-   count limit that was meant to release strain on the GPU, which caused the image to not load on the entire SDL window. By implementing proper address translation and memory copying routines, I ensured that image data was correctly loaded into VRAM and displayed on screen. This involved careful debugging of memory access patterns because the instruction limit had not impacted any other .slug file functionalities up to that point
+   For our second milestone, we needed to properly display images from slug files. I identified and fixed several issues in the GPU implementation that prevented proper loading of VRAM data. The problem was in an instruction count limit that was meant to release strain on the GPU, which caused the image to not load on the entire SDL window. By implementing proper address translation and memory copying routines, I ensured that image data was correctly loaded into VRAM and displayed on screen. This involved careful debugging of memory access patterns because the instruction limit had not impacted any other .slug file functionalities up to that point
 
 4. **Snake Game Optimization**  
-   Users reported that the snake game would pause momentarily whenever the snake ate food, disrupting gameplay. Through careful debugging, I traced this to issues in how the CPU was handling certain R-type instructions and the ADDI function specifically. The game was using these instructions to update the snake's position and check for food collisions. I optimized the implementation of these instructions to prevent unnecessary pauses in execution, resulting in smooth gameplay even during food collection events. This required careful analysis of the game's assembly code to understand exactly how the instructions were being used.
+   We found that the snake game would pause momentarily whenever the snake ate food, disrupting gameplay. Through careful debugging, I traced this to issues in how the CPU was handling certain R-type instructions and the ADDI function specifically. The game was using these instructions to update the snake's position and check for food collisions. I optimized the implementation of these instructions to prevent unnecessary pauses in execution, resulting in smooth gameplay even during food collection events.
 
 5. **Input Logger Extra Feature**  
    I developed an input logging feature that creates a detailed record of all user inputs with precise timestamps. This feature is activated using the `--log-input [file_name.txt]` command-line flag when launching the emulator. Each input event is recorded with a timestamp in seconds, creating a chronological record of user interaction. This feature proved valuable for debugging gameplay issues and understanding user behavior patterns. Implementing this required careful integration with the existing event handling system and adding command-line argument parsing to the main application.
@@ -277,16 +276,78 @@ To implement the Gaussian Blur, changes were made in bananaGPU.cpp and bananaGPU
 ---
 
 ## Debugging and Issues Faced
+### **Issue 1: Controller Input Not Registering Properly**
 
-### **Issue 1: [Brief Description]**
+- **Problem Description**: The 'A' and 'X' buttons were not functioning correctly in games. The 'A' button would not register at all, while the 'X' button would work inconsistently.
+  
+- **Debugging Steps**:
+  1. First, we added logging statements in the controller's processEvent function to trace which key codes were being received and how they were being mapped to controller states.
+  2. We discovered that the state representation had a signed/unsigned issue when handling the 'A' button, as it was mapped to the top bit of the state value.
+  3. For the 'X' button, we found that the key mapping logic wasn't correctly handling the SDL key code translation.
+  4. We also identified that the controller state wasn't being properly reset when keys were released, causing inconsistent behavior.
+  
+- **Solution**: 
+  1. Jaskaran modified the controller code to ensure that the controllerState was consistently treated as an unsigned value, allowing proper bitwise operations for the 'A' button.
+  2. The team updated the key mapping logic to correctly handle all keys, including 'X'.
+  3. We enhanced the processEvent function to properly handle both SDL_KEYDOWN and SDL_KEYUP events, ensuring accurate state management.
 
-- Steps taken to debug
-- Theories about what could be wrong
+### **Issue 2: Snake Game Flickering and Freezing**
 
-### **Issue 2: [Brief Description]**
+- **Problem Description**: The snake game displayed severe flickering, especially in the upper half of the screen, and would occasionally freeze completely when the snake ate food.
+  
+- **Debugging Steps**:
+  1. Kevin added strategic logging to identify when and where the flickering occurred, discovering it was most pronounced during specific frame renders.
+  2. Through code review, we found that the frame buffer wasn't being consistently cleared before rendering each frame.
+  3. For the freezing issue, we added a timeout counter to determine where the code was getting stuck.
+  4. We traced the freezing to the placeFood function in bananaGPU.cpp, which was entering an infinite loop when trying to find a valid position for new food.
+  
+- **Solution**:
+  1. Optimized the rendering pipeline by ensuring the frame buffer was consistently cleared before rendering each frame.
+  2. Reduced excessive debug statements that were causing lag and freezing.
+  3. Added a retry limit to the placeFood function so it would exit gracefully if a valid position couldn't be found.
+  4. Improved collision detection logic to prevent game-stopping conditions.
 
-- Steps taken to debug
-- Theories about what could be wrong
+### **Issue 3: CPU Program Counter Synchronization with GPU**
+
+- **Problem Description**: Intermittent failures occurred in the CPU-GPU synchronization, where sometimes the program would run correctly and other times it would fail completely.
+  
+- **Debugging Steps**:
+  1. Jaskaran added extensive logging around the program counter incrementation to trace its behavior across different execution paths.
+  2. We discovered that the program counter wasn't being properly incremented in certain edge cases, particularly during branching operations.
+  3. This affected how the GPU received and processed instructions, causing unpredictable behavior.
+  
+- **Solution**:
+  1. Refactored the counter management logic in the CPU class to handle all edge cases correctly.
+  2. Ensured proper communication with GPU components by validating the instruction sequence.
+  3. Added additional validation to prevent off-by-one errors in the program counter.
+
+### **Issue 4: Image Loading from SLUG Files**
+
+- **Problem Description**: Images weren't loading properly from SLUG files for Check-In 2, displaying either partially or not at all.
+  
+- **Debugging Steps**:
+  1. We traced the memory mapping between the CPU's memory space and the GPU's VRAM to identify where the data transfer was failing.
+  2. Jaskaran discovered that an instruction count limit, intended to reduce GPU strain, was preventing complete image loading.
+  3. We analyzed the memory access patterns to determine why this affected image files but not other SLUG files.
+  
+- **Solution**:
+  1. Implemented proper address translation to ensure correct memory mapping.
+  2. Adjusted the instruction count limit to accommodate larger image files.
+  3. Created better memory copying routines to ensure complete image data transfer to VRAM.
+
+### **Issue 5: Snake Game Pausing When Eating Food**
+
+- **Problem Description**: The snake game would momentarily pause whenever the snake ate food, disrupting the smooth gameplay experience.
+  
+- **Debugging Steps**:
+  1. We added timing logs around the food collision detection and snake update logic.
+  2. Jaskaran traced the issue to how the CPU was handling certain R-type instructions and the ADDI function.
+  3. Through assembly code analysis, we determined exactly how these instructions were being used in the game's food collection logic.
+  
+- **Solution**:
+  1. Optimized the implementation of R-type instructions and the ADDI function in the CPU.
+  2. Streamlined the collision detection process to minimize processing overhead.
+  3. These changes resulted in smooth, consistent gameplay even during food collection events.
 
 ---
 
