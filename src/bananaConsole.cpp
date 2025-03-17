@@ -12,39 +12,57 @@
 #include "bananaGPU.h"
 #include "common.h"
 
-// Platform-independent function to get memory usage
+// Enhanced memory usage tracking
 size_t getCurrentMemoryUsage() {
 #if defined(__linux__)
-    // Linux implementation using /proc/self/status
+    // Linux implementation using /proc/self/status with more memory metrics
     std::ifstream status("/proc/self/status");
     std::string line;
-    size_t memoryUsage = 0;
+    size_t vmpeak = 0;  // Peak virtual memory size
+    size_t vmsize = 0;  // Current virtual memory size
+    size_t vmrss = 0;   // Resident set size (physical memory)
+    size_t vmdata = 0;  // Data segment size
 
     if (status.is_open()) {
         while (std::getline(status, line)) {
             if (line.find("VmRSS:") != std::string::npos) {
-                // Extract the number value
                 std::string valueStr = line.substr(line.find_first_of("0123456789"));
-                memoryUsage = std::stoul(valueStr);
-                break;
+                vmrss = std::stoul(valueStr);
+            } else if (line.find("VmSize:") != std::string::npos) {
+                std::string valueStr = line.substr(line.find_first_of("0123456789"));
+                vmsize = std::stoul(valueStr);
+            } else if (line.find("VmData:") != std::string::npos) {
+                std::string valueStr = line.substr(line.find_first_of("0123456789"));
+                vmdata = std::stoul(valueStr);
             }
         }
         status.close();
-        return memoryUsage; // Already in KB
+        
+        // We could choose which value to return based on what's most informative
+        // VmData might show more changes during runtime than VmRSS
+        return vmdata > 0 ? vmdata : vmrss; // Return data segment size or RSS in KB
     }
-    // Fall back to rusage if we can't read from /proc/self/status
+    
+    // Fall back to rusage
     struct rusage usage;
     getrusage(RUSAGE_SELF, &usage);
     return static_cast<size_t>(usage.ru_maxrss);
 #else
-    // For macOS and other platforms, use rusage
+    // For macOS, attempt to get more detailed memory info
     struct rusage usage;
     getrusage(RUSAGE_SELF, &usage);
-    // On macOS, ru_maxrss is in bytes, so convert to KB
+    
     #ifdef __APPLE__
-        return static_cast<size_t>(usage.ru_maxrss / 1024);
+        // On macOS, try to get more detailed info
+        // ru_maxrss gives peak resident memory in bytes on macOS
+        size_t memoryUsage = usage.ru_maxrss / 1024; // Convert to KB
+        
+        // You might also add the current memory allocation if you're using
+        // a memory management system with tracking capabilities
+        
+        return memoryUsage;
     #else
-        return static_cast<size_t>(usage.ru_maxrss); // Already in KB on Linux
+        return static_cast<size_t>(usage.ru_maxrss);
     #endif
 #endif
 }
@@ -140,12 +158,20 @@ void BananaConsole::run() {
 
         // Get current memory usage
         size_t memoryUsage = getCurrentMemoryUsage();
+        
+        // Format memory display - convert to MB if over 1024 KB
+        std::string memoryUnit = "KB";
+        double displayMemory = static_cast<double>(memoryUsage);
+        if (displayMemory > 1024) {
+            displayMemory /= 1024.0;
+            memoryUnit = "MB";
+        }
 
-        // Print metrics
+        // Print metrics with improved memory display
         std::cout << std::fixed << std::setprecision(2);
         std::cout << "FPS: " << fps << std::endl;
         std::cout << "CPU Usage: " << cpuUsage << "%" << std::endl;
-        std::cout << "Memory Usage: " << memoryUsage << " KB" << std::endl;
+        std::cout << "Memory Usage: " << displayMemory << " " << memoryUnit << std::endl;
 
         // Reset for the next second
         frameCount = 0;
