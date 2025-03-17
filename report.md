@@ -35,8 +35,12 @@ Each member contributed significantly to the success of this project.
 
 ### **Jaskaran Singh**
 
-- Contribution 1
-- Contribution 2
+- GPU Framework Development: Collaborated with Prasanth on the initial GPU framework, refining the implementation and fixing a critical CPU program counter error affecting GPU operation.
+- Controller Debugging: Debugged and fixed the controller implementation, resolving the 'A' key functionality issue that was critical for game interaction.
+- Image Loading Enhancement: Fixed GPU issues to correctly load VRAM from image.slug files, ensuring proper display of graphical assets for Check-In 2.
+- Snake Game Optimization: Updated CPU instruction handling (R-type and ADDI functions) to fix a game-breaking bug where the snake would pause upon eating food.
+- Input Logger Feature: Developed an extra feature that tracks user inputs with timestamps, creating a detailed log file activated via command-line flag.
+- Performance Metrics Enhancement: Improved Varnit's performance tracker by fixing CPU percentage display and enhancing memory usage monitoring.
 
 ### **Kevin Korukonda**
 
@@ -69,7 +73,28 @@ Description of the issue/feature, approach taken, debugging process, and final s
 
 ### **Jaskaran Singh**
 
-Description of the issue/feature, approach taken, debugging process, and final solution.
+1. **GPU Framework & CPU-GPU Integration**  
+   I collaborated with Prasanth on developing the initial GPU framework, focusing on refining his original implementation. During this work, I identified and fixed a critical CPU program counter error that was causing synchronization issues between the CPU and GPU. The bug was particularly challenging because it manifested intermittently - sometimes the program would run correctly, other times it would fail. By tracing through the execution flow, I discovered that the program counter wasn't being properly incremented in certain edge cases, which affected how the GPU received and processed instructions. Fixing this issue required a careful refactoring of the counter management logic in the CPU class while ensuring it maintained proper communication with the GPU components.
+
+2. **Controller Implementation Debugging**  
+   When Kevin and Varnit implemented the controller functionality, we found that the 'A' button wasn't responding consistently in games. I debugged the issue by analyzing the event handling in the controller implementation and discovered a subtle state management problem. The key issue was that the controller state wasn't properly being read properly as the "A" value was a top bit that was being signed off. I modified the controller code to correctly handle this and ensure that each key state was individually tracked, and would work in unison when
+   other keys were pressed.
+
+3. **Image Loading for Check-In 2**  
+   For our second milestone, we needed to properly display images from slug files. I identified and fixed several issues in the GPU implementation that prevented proper loading of VRAM data. The problem was in an instruction
+   count limit that was meant to release strain on the GPU, which caused the image to not load on the entire SDL window. By implementing proper address translation and memory copying routines, I ensured that image data was correctly loaded into VRAM and displayed on screen. This involved careful debugging of memory access patterns because the instruction limit had not impacted any other .slug file functionalities up to that point
+
+4. **Snake Game Optimization**  
+   Users reported that the snake game would pause momentarily whenever the snake ate food, disrupting gameplay. Through careful debugging, I traced this to issues in how the CPU was handling certain R-type instructions and the ADDI function specifically. The game was using these instructions to update the snake's position and check for food collisions. I optimized the implementation of these instructions to prevent unnecessary pauses in execution, resulting in smooth gameplay even during food collection events. This required careful analysis of the game's assembly code to understand exactly how the instructions were being used.
+
+5. **Input Logger Extra Feature**  
+   I developed an input logging feature that creates a detailed record of all user inputs with precise timestamps. This feature is activated using the `--log-input [file_name.txt]` command-line flag when launching the emulator. Each input event is recorded with a timestamp in seconds, creating a chronological record of user interaction. This feature proved valuable for debugging gameplay issues and understanding user behavior patterns. Implementing this required careful integration with the existing event handling system and adding command-line argument parsing to the main application.
+
+6. **Performance Metrics Enhancement**  
+   Building on Varnit's performance tracker feature, I made significant improvements to both accuracy and usability. I fixed issues with the CPU percentage calculation, which was previously reporting inaccurate values under certain conditions. I also enhanced the memory usage monitoring to provide more detailed information about heap allocation and stack usage. These improvements made the performance metrics more reliable for optimizing games and understanding system behavior under various loads.
+
+7. **Code Formatting and Styling**  
+   Throughout the project, I took responsibility for maintaining consistent code style and formatting. This involved establishing coding standards, implementing a .clang-format configuration file, and periodically reviewing and refactoring code to ensure consistency. This seemingly small contribution significantly improved code readability and reduced merge conflicts when multiple team members worked on the same files, making the overall development process more efficient.
 
 ### **Kevin Korukonda**
 
@@ -190,7 +215,15 @@ Overall, this organization optimizes clarity, collaboration, and scalability, ma
 
 - **Description of the feature**: The performance metrics feature was implemented to monitor and display key performance indicators such as Frames Per Second (FPS), CPU usage, and memory usage in real-time. This feature provides insights into the emulator's performance.
 
-- **Modifications required to implement it**: To implement this feature, I integrated the `getrusage` function to gather CPU and memory statistics. I designed a toggle mechanism using the 'f' key, allowing users to start and stop the display of performance metrics at will. The metrics are calculated and printed to the console every second when enabled. Debugging involved ensuring that the timing of the metrics was accurate and that the feature did not adversely affect the emulator's performance. The final implementation provided a clear and concise output of performance metrics, enhancing the overall user experience and aiding in future optimization efforts.
+- **Modifications required to implement it**: To implement this feature, Varnit integrated the `getrusage` function to gather CPU and memory statistics, with Jaskaran later enhancing the accuracy of CPU percentage calculations and providing more detailed memory usage reporting. A toggle mechanism using the 'f' key was designed, allowing users to start and stop the display of performance metrics at will. The metrics are calculated and printed to the console every second when enabled. Debugging involved ensuring that the timing of the metrics was accurate and that the feature did not adversely affect the emulator's performance. The final implementation provided a clear and concise output of performance metrics, enhancing the overall user experience and aiding in future optimization efforts.
+
+### **Input Logger Feature**
+
+- **Description of the feature**: The input logging feature records all user inputs with precise timestamps, creating a chronological record of user interaction throughout a gaming session. This feature is enabled via an optional command-line flag `--log-input [file_name.txt]` when launching the emulator.
+
+- **Modifications required to implement it**: Implementing this feature required extending the controller class to track and record input events, and creating a logging subsystem specifically for user inputs. Each controller input is captured along with a high-precision timestamp (in seconds), then written to the specified output file in real-time. The implementation had to be carefully designed to minimize performance impact while running, ensuring that the logging process didn't interfere with gameplay. This feature provides valuable debugging information for game developers and allows for the creation of automated playback or testing scenarios based on recorded input sequences.
+
+- **Still a Work in Progress**: I plan on adding to this feature and eventually turning into a system where users can use their keystroke logs to run a simulated version of a game. An example of this would be running a keystroke file with the banana emulator, and it replays your keystrokes the same you did when you recorded them.
 
 ### **Extra Feature 2: Gaussian Blur Feature**
 
