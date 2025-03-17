@@ -2,6 +2,8 @@
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <iomanip> // For std::setprecision
+#include <sys/resource.h> // For memory usage (Linux)
 #include "common.h"
 #include "bananaGPU.h"
 
@@ -9,6 +11,10 @@ void BananaConsole::run() {
     this->useCPU().reset();
     const std::chrono::microseconds frameTime(FRAME_TIME_MICRO_S);
     bool running = true;
+
+    int frameCount = 0;
+    auto startTime = std::chrono::high_resolution_clock::now();
+    bool printMetrics = false; // Toggle for printing metrics
 
     while (running) {
         try {
@@ -24,6 +30,16 @@ void BananaConsole::run() {
                 
                 // Process controller inputs
                 this->useCPU().getController().processEvent(event);
+
+                // Toggle performance metrics on 'f' key press
+                if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_f) {
+                    printMetrics = !printMetrics; // Toggle the flag
+                    if (printMetrics) {
+                        std::cout << "Performance metrics will now be printed." << std::endl;
+                    } else {
+                        std::cout << "Performance metrics will stop printing." << std::endl;
+                    }
+                }
             }
 
             // Update game logic
@@ -36,6 +52,32 @@ void BananaConsole::run() {
             auto frameEnd = std::chrono::high_resolution_clock::now();
             auto frameDuration = 
                 std::chrono::duration_cast<std::chrono::microseconds>(frameEnd - frameStart);
+            frameCount++;
+
+            // Calculate and print performance metrics every second if enabled
+            auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(frameEnd - startTime);
+            if (printMetrics && elapsedTime.count() >= 1) {
+                // Calculate FPS
+                double fps = static_cast<double>(frameCount) / elapsedTime.count();
+                
+                // Calculate CPU usage
+                struct rusage usage;
+                getrusage(RUSAGE_SELF, &usage);
+                double cpuUsage = (usage.ru_utime.tv_sec + usage.ru_utime.tv_usec / 1e6) * 100.0 / elapsedTime.count();
+
+                // Calculate memory usage
+                size_t memoryUsage = usage.ru_maxrss; // in KB
+
+                // Print metrics
+                std::cout << std::fixed << std::setprecision(2);
+                std::cout << "FPS: " << fps << std::endl;
+                std::cout << "CPU Usage: " << cpuUsage << "%" << std::endl;
+                std::cout << "Memory Usage: " << memoryUsage << " KB" << std::endl;
+
+                // Reset for the next second
+                frameCount = 0;
+                startTime = frameEnd;
+            }
 
             if (frameDuration < frameTime) {
                 std::this_thread::sleep_for(frameTime - frameDuration);
