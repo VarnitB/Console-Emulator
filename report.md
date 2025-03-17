@@ -1,9 +1,11 @@
-# Banana Console Project Report  
+# Banana Console Project Report
 
-## Project Overview  
+## Project Overview
+
 **Project Name:** Banana Console  
 **Course:** CSE111  
-**Team Members:**  
+**Team Members:**
+
 - Prasanth Dendukuri
 - Jaskaran Singh
 - Kevin Korukonda
@@ -12,63 +14,75 @@
 
 ---
 
-## Introduction  
+## Introduction
+
 The Banana Console is a compact C++ console emulator created for CSE111, designed to highlight core systems concepts like CPU instruction processing, memory management, hardware-accelerated rendering, and user input handling. Organized into distinct modules—CPU, Memory, GPU, and a Controller—the console emulates real-time operation via an event loop driven by SDL, ensuring responsiveness and consistent frame rendering. This structured approach allowed us to explore file I/O, and modular software design techniques, reinforcing key programming principles within an approachable, self-contained project.
 
+Challenges we faced and how we overcame them:
 
-Challenges we faced and how we overcame them:  
 - We found it very difficult to get started with the project as we kept running into various issues with how to structure the CPU. We were able to get some guidance from the TA to help us fix our issues. THis also came with gaining a better understanding of core features like the setup and loop functions.
 
 ---
 
-## Summary of Team Contributions  
-Each member contributed significantly to the success of this project.  
+## Summary of Team Contributions
 
-### **Prasanth Dendukuri**  
-- Contribution 1  
-- Contribution 2  
+Each member contributed significantly to the success of this project.
 
-### **Jaskaran Singh**  
-- Contribution 1  
-- Contribution 2  
+### **Prasanth Dendukuri**
 
-### **Kevin Korukonda**  
-- Contribution 1  
-- Contribution 2  
+- Contribution 1
+- Contribution 2
 
-### **Pranav Purathepparambil**  
-- CPU & Memory (Check-In 1): Built out the core CPU instruction pipeline (R-type, I-type), managed the program counter and registers, and implemented memory read/write, stack pointer initialization, and file I/O for SLUG loading.  
-- Console & Logger: Established the initial BananaConsole class and designed a multi-level logging system for debugging, error tracking, and performance insights.  
-- GitHub Setup: Created the project repository structure, configured GitHub Actions for continuous integration, and streamlined team collaboration.  
-- Code Cleanup (Post–Check-In 2): Facilitated refactoring to enhance code consistency, maintainability, and overall project organization.  
+### **Jaskaran Singh**
 
-### **Varnit Balivada**  
-- Controller Implementation: Led the implementation of the controller functionality, resolving an issue with the 'A' button due to a signed/unsigned mismatch in the state representation.  
-- Performance Metrics Feature: Developed a feature to monitor and display FPS, CPU usage, and memory usage in real-time, providing insights into emulator performance.  
+- Contribution 1
+- Contribution 2
+
+### **Kevin Korukonda**
+
+- Contribution 1
+- Contribution 2
+
+### **Pranav Purathepparambil**
+
+- CPU & Memory (Check-In 1): Built out the core CPU instruction pipeline (R-type, I-type), managed the program counter and registers, and implemented memory read/write, stack pointer initialization, and file I/O for SLUG loading.
+- Console & Logger: Established the initial BananaConsole class and designed a multi-level logging system for debugging, error tracking, and performance insights.
+- GitHub Setup: Created the project repository structure, configured GitHub Actions for continuous integration, and streamlined team collaboration.
+- Code Cleanup (Post–Check-In 2): Facilitated refactoring to enhance code consistency, maintainability, and overall project organization.
+
+### **Varnit Balivada**
+
+- Controller Implementation: Led the implementation of the controller functionality, resolving an issue with the 'A' button due to a signed/unsigned mismatch in the state representation.
+- Performance Metrics Feature: Developed a feature to monitor and display FPS, CPU usage, and memory usage in real-time, providing insights into emulator performance.
 - Code Cleanup: Conducted a thorough cleanup of the codebase to enhance readability and maintainability, ensuring no new bugs were introduced prior to submission.
 
 ---
 
-## Individual Highlights  
+## Individual Highlights
+
 <!-- Each team member describes a significant contribution they are proud of.   -->
 
-### **Prasanth Dendukuri**  
-Description of the issue/feature, approach taken, debugging process, and final solution.  
+### **Prasanth Dendukuri**
 
-### **Jaskaran Singh**  
-Description of the issue/feature, approach taken, debugging process, and final solution.  
+Description of the issue/feature, approach taken, debugging process, and final solution.
 
-### **Kevin Korukonda**  
+### **Jaskaran Singh**
+
+Description of the issue/feature, approach taken, debugging process, and final solution.
+
+### **Kevin Korukonda**
+
 1. **Fixing Flickering**  
    The flickering issue in the snake game was most noticeable when the snake moved across the upper half of the screen. To address this, I made changes in the bananaGPU.cpp file. The problem was caused by improper clearing and updating of the frame buffer during rendering. I ensured that the frame buffer was consistently cleared before rendering each frame by modifying the clear and render functions. A lot of the problems also came from adding too many debug statements. This caused it to freeze and lag a lot. Additionally, I optimized the rendering pipeline to avoid redundant rendering calls, which reduced unnecessary computations. These changes eliminated the flickering and ensured smooth rendering of the game.
 
 2. **Fixing Lag**  
    The lag issue was caused by inconsistent frame timing, which resulted in uneven gameplay. To fix this, I implemented a frame rate control mechanism in the main game loop. Using std::chrono, I calculated the time taken for each frame and added a delay to maintain a consistent frame rate of 60 FPS. This change was made in the main game file. By ensuring that each frame took the same amount of time, I was able to eliminate lag and provide a smoother gameplay experience. Additionally, I optimized the snake update logic in bananaMemory.cpp to ensure that only necessary updates were processed during each frame, further reducing computational overhead.
 
-2. **Fixing Freezing**  
+3. **Fixing Freezing**  
    The freezing issue occurred when the snake ate food, and the game would stop responding. After debugging, I identified that the placeFood function in bananaGPU.cpp was entering an infinite loop when trying to place food in a valid position. To fix this, I added a retry limit to the function and ensured that it exited gracefully if a valid position could not be found. I also improved the collision detection logic in bananaMemory.cpp to prevent the snake from colliding with itself or the boundaries, which could also cause the game to freeze. These changes ensured that the game continued running smoothly after the snake ate food.
 
-### **Pranav Purathepparambil**  
+### **Pranav Purathepparambil**
+
 **Detailed Account of My Contributions (One-Page Summary)**
 
 1. **CPU Implementation**  
@@ -89,8 +103,8 @@ Description of the issue/feature, approach taken, debugging process, and final s
 6. **Cleanup After Check-In 2**  
    As new modules were integrated, minor inconsistencies and redundant logic crept in. I led a refactoring phase to rename variables, simplify overly complex functions, and clear out stale comments. This cleanup not only improved readability and maintainability but also safeguarded against unexpected side effects, making the codebase more accessible to team members.
 
+### **Varnit Balivada**
 
-### **Varnit Balivada**  
 1. **Controller Implementation**  
    I led the implementation of the controller functionality in the `BananaController` class. The initial challenge was to ensure that the controller could accurately capture and process multiple key presses simultaneously. During development, we encountered an issue where the 'A' button was not functioning as expected. After debugging, we discovered that the problem stemmed from a signed/unsigned issue in the state representation. I corrected this by ensuring that the `controllerState` was consistently treated as an unsigned value, allowing for proper bitwise operations. Debugging involved testing with various key combinations to ensure responsiveness and accuracy. The final solution provided an input handling mechanism that allowed players to control the game using the keyboard.
 
@@ -100,7 +114,8 @@ Description of the issue/feature, approach taken, debugging process, and final s
 3. **Code Cleanup Prior to Submission**  
    I helped clean up the codebase to improve readability and maintainability. This involved refactoring functions across various classes, including `BananaCPU` and `BananaGPU`, to ensure consistent naming conventions and remove redundant logic. The challenge was to make sure that the cleanup did not introduce new bugs or alter existing functionality.
 
-### **Kevin Korukonda**  
+### **Kevin Korukonda**
+
 1. **Controller Input Fixes**  
    Varnit and I worked together to fix the controller input issues in bananaController.cpp. Initially, certain keys, especially the "X" key, were not being recognized by the game. After investigating, we found that the processEvent function was not correctly mapping SDL key codes to the corresponding controller states. To fix this, we updated the key mapping logic to ensure that all keys, including "X," were properly handled.
 
@@ -114,7 +129,8 @@ Description of the issue/feature, approach taken, debugging process, and final s
 
 ---
 
-## File Organization and Design Decisions  
+## File Organization and Design Decisions
+
 Our project’s file organization follows a structured format to ensure maintainability:  
 final_project/\
 |-- .github/\
@@ -125,21 +141,21 @@ final_project/\
 |-- hws/\
 |-- SDL2.framework/\
 |-- src/\
-|   |-- bananaConsole.cpp\
-|   |-- bananaConsole.h\
-|   |-- bananaController.cpp\
-|   |-- bananaController.h\
-|   |-- bananaCPU.cpp\
-|   |-- bananaCPU.h\
-|   |-- bananaGPU.cpp\
-|   |-- bananaGPU.h\
-|   |-- bananaLogger.cpp\
-|   |-- bananaLogger.h\
-|   |-- bananaMemory.cpp\
-|   |-- bananaMemory.h\
-|   |-- common.h\
-|   |-- main.cpp\
-|   |-- sdl_wrapper.h\
+| |-- bananaConsole.cpp\
+| |-- bananaConsole.h\
+| |-- bananaController.cpp\
+| |-- bananaController.h\
+| |-- bananaCPU.cpp\
+| |-- bananaCPU.h\
+| |-- bananaGPU.cpp\
+| |-- bananaGPU.h\
+| |-- bananaLogger.cpp\
+| |-- bananaLogger.h\
+| |-- bananaMemory.cpp\
+| |-- bananaMemory.h\
+| |-- common.h\
+| |-- main.cpp\
+| |-- sdl_wrapper.h\
 |-- tests/\
 |-- .clang-format\
 |-- .gitignore\
@@ -151,7 +167,8 @@ final_project/\
 |-- report.md\
 |-- report.pdf\
 
-**Directory Structure Explanation**  
+**Directory Structure Explanation**
+
 1. **Clear Separation of Concerns:** Placing all core source files in the `src/` directory ensures that anyone navigating the project immediately knows where to find the main C++ code. This separation also streamlines version control, compilation, and general maintenance.
 
 2. **Logical Groupings:** Subfolders like `tests/`, `docs/`, and `games/` keep supporting components and documentation apart from production code. This prevents code clutter and makes it easier for contributors to understand each folder’s purpose at a glance.
@@ -166,82 +183,98 @@ Overall, this organization optimizes clarity, collaboration, and scalability, ma
 
 ---
 
-## Extra Features and Their Impact  
-### **Performance Metrics Feature**  
+## Extra Features and Their Impact
+
+### **Performance Metrics Feature**
+
 - **Description of the feature**: The performance metrics feature was implemented to monitor and display key performance indicators such as Frames Per Second (FPS), CPU usage, and memory usage in real-time. This feature provides insights into the emulator's performance.
 
 - **Modifications required to implement it**: To implement this feature, I integrated the `getrusage` function to gather CPU and memory statistics. I designed a toggle mechanism using the 'f' key, allowing users to start and stop the display of performance metrics at will. The metrics are calculated and printed to the console every second when enabled. Debugging involved ensuring that the timing of the metrics was accurate and that the feature did not adversely affect the emulator's performance. The final implementation provided a clear and concise output of performance metrics, enhancing the overall user experience and aiding in future optimization efforts.
 
-### **Extra Feature 2**  
-- Description of the feature  
-- Modifications required to implement it  
+### **Extra Feature 2**
+
+- Description of the feature
+- Modifications required to implement it
 
 ---
 
-## Application of Course Topics  
-- **C++ Concepts Used:**  
-  - **Function Pointers & Maps:** The CPU dispatch mechanism relies on `std::unordered_map` of function pointers for decoding and executing both I-type and R-type instructions.  
-  - **Pointer Arithmetic & Memory Management:** Classes like `BananaMemory` handle direct reads, writes, and alignment checks, demonstrating lower-level pointer arithmetic within a higher-level class structure.  
-  - **Timing with `<chrono>`:** The console uses `std::chrono` and `std::this_thread::sleep_for()` to synchronize CPU execution with the GPU rendering loop, ensuring a stable 60 FPS.  
+## Application of Course Topics
+
+- **C++ Concepts Used:**
+
+  - **Function Pointers & Maps:** The CPU dispatch mechanism relies on `std::unordered_map` of function pointers for decoding and executing both I-type and R-type instructions.
+  - **Pointer Arithmetic & Memory Management:** Classes like `BananaMemory` handle direct reads, writes, and alignment checks, demonstrating lower-level pointer arithmetic within a higher-level class structure.
+  - **Timing with `<chrono>`:** The console uses `std::chrono` and `std::this_thread::sleep_for()` to synchronize CPU execution with the GPU rendering loop, ensuring a stable 60 FPS.
   - **References & Pointers in OOP:** Components pass pointers (e.g., `BananaMemory*`, `BananaConsole*`) to share state safely, highlighting explicit memory ownership and object relationships.
 
-- **GitHub Collaboration:**  
-  - **Continuous Integration:** A GitHub Actions workflow runs automatically on each commit and pull request, compiling the code and catching build issues early.  
-  - **Branching & Pull Requests:** Team members used separate branches for features (e.g., GPU, Controller, Memory) and merged changes via pull requests to maintain code quality.  
+- **GitHub Collaboration:**
+
+  - **Continuous Integration:** A GitHub Actions workflow runs automatically on each commit and pull request, compiling the code and catching build issues early.
+  - **Branching & Pull Requests:** Team members used separate branches for features (e.g., GPU, Controller, Memory) and merged changes via pull requests to maintain code quality.
   - **Issues & Project Boards:** Tracked tasks and bugs with GitHub Issues and Project Boards, facilitating smooth collaboration and allowing the team to plan sprints effectively.
 
-- **Best Practices:**  
-  - **Modular Architecture:** Each major subsystem (CPU, Memory, GPU, Controller) is placed in dedicated files, improving readability and maintainability.  
-  - **Clean Code & Refactoring:** Regular cleanup (e.g., after Check-In 2) minimized redundant logic and ensured consistent naming conventions.  
-  - **Consistent Formatting:** A `.clang-format` file standardizes code style, making it easier for multiple contributors to work on the same files without merge conflicts or style drift.  
+- **Best Practices:**
+  - **Modular Architecture:** Each major subsystem (CPU, Memory, GPU, Controller) is placed in dedicated files, improving readability and maintainability.
+  - **Clean Code & Refactoring:** Regular cleanup (e.g., after Check-In 2) minimized redundant logic and ensured consistent naming conventions.
+  - **Consistent Formatting:** A `.clang-format` file standardizes code style, making it easier for multiple contributors to work on the same files without merge conflicts or style drift.
   - **Robust Logging & Debugging:** Through the `BananaLogger` class, the project supports granular logging levels (debug, info, warning, error) to quickly diagnose issues without overwhelming the console output.
 
 ---
 
-## Debugging and Issues Faced  
-### **Issue 1: [Brief Description]**  
-- Steps taken to debug  
-- Theories about what could be wrong  
+## Debugging and Issues Faced
 
-### **Issue 2: [Brief Description]**  
-- Steps taken to debug  
-- Theories about what could be wrong  
+### **Issue 1: [Brief Description]**
+
+- Steps taken to debug
+- Theories about what could be wrong
+
+### **Issue 2: [Brief Description]**
+
+- Steps taken to debug
+- Theories about what could be wrong
 
 ---
 
-## Screenshots and Demonstrations  
-<!-- ![Screenshot 1](path/to/screenshot1.png)  
-*Figure 1: [Description of Screenshot 1]*  
+## Screenshots and Demonstrations
 
-![Screenshot 2](path/to/screenshot2.png)  
+<!-- ![Screenshot 1](path/to/screenshot1.png)
+*Figure 1: [Description of Screenshot 1]*
+
+![Screenshot 2](path/to/screenshot2.png)
 *Figure 2: [Description of Screenshot 2]*   -->
 
 ---
 
-## Reflection and Feedback  
-### **Things We Liked:**  
-- [Point 1]  
-- [Point 2]  
+## Reflection and Feedback
 
-### **Things We Disliked:**  
-- [Point 1]  
-- [Point 2]  
+### **Things We Liked:**
 
-### **How This Project Reinforced Course Topics**  
+- [Point 1]
+- [Point 2]
+
+### **Things We Disliked:**
+
+- [Point 1]
+- [Point 2]
+
+### **How This Project Reinforced Course Topics**
+
 **Taking Input from a File:** In CSE111, we learned the fundamentals of file I/O—reading data in various formats and storing it appropriately. The Banana Console expanded on this by reading the SLUG file into memory, validating its size, and carefully mapping sections (like ROM data) to the correct addresses.
 **Organizing the Array into Stack Space:** The course introduced stack memory concepts—most notably the need for structured allocation and pointer management. Here, we used a defined stack pointer (initialized at 0x6100) to store and retrieve data in an organized manner, mirroring the real-world process of function calls and returns.
 **Organizing Modules into Separate Classes:** A recurring theme in class was the importance of modular design. Splitting the CPU, Memory, GPU, and Controller logic into distinct classes made the code more maintainable and allowed each component to be developed, tested, and debugged in isolation.
 **CI/CD Pipeline:** Throughout CSE111, we emphasized testing early and often. Implementing a GitHub Actions pipeline provided automated compilation and testing on each commit, catching errors before they could propagate. This real-world application of a CI/CD workflow reinforced the value of continuous integration in software projects.
 
 ---
- 
-## Conclusion  
-Overall, the Banana Console project offered a practical, hands-on way to apply what we learned in CSE111—encompassing everything from file I/O and memory organization to modular software design and CI/CD pipelines. Our team’s focused approach to building core components (CPU, Memory, GPU, Controller) and carefully orchestrating them in the BananaConsole laid a solid groundwork for the emulator. This synergy not only validated our classroom knowledge but also fostered a deeper understanding of real-world systems programming challenges.  
+
+## Conclusion
+
+Overall, the Banana Console project offered a practical, hands-on way to apply what we learned in CSE111—encompassing everything from file I/O and memory organization to modular software design and CI/CD pipelines. Our team’s focused approach to building core components (CPU, Memory, GPU, Controller) and carefully orchestrating them in the BananaConsole laid a solid groundwork for the emulator. This synergy not only validated our classroom knowledge but also fostered a deeper understanding of real-world systems programming challenges.
 
 Looking ahead, there are exciting paths for expansion. We could refine performance through more sophisticated scheduling or caching strategies, add support for complex graphics operations, or explore advanced debugging features in the Logger. These enhancements would further improve both the emulator’s stability and our insight into systems-level development.
 
 ---
 
-## References  
-- [Library/Framework 1]  
-- [Documentation/Article]  
+## References
+
+- [Library/Framework 1]
+- [Documentation/Article]
