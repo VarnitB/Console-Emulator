@@ -93,8 +93,6 @@ Description of the issue/feature, approach taken, debugging process, and final s
 6. **Performance Metrics Enhancement**  
    Building on Varnit's performance tracker feature, I made significant improvements to both accuracy and usability. I fixed issues with the CPU percentage calculation, which was previously reporting inaccurate values under certain conditions. I also enhanced the memory usage monitoring to provide more detailed information about heap allocation and stack usage. These improvements made the performance metrics more reliable for optimizing games and understanding system behavior under various loads.
 
-7. **Code Formatting and Styling**  
-   Throughout the project, I took responsibility for maintaining consistent code style and formatting. This involved establishing coding standards, implementing a .clang-format configuration file, and periodically reviewing and refactoring code to ensure consistency. This seemingly small contribution significantly improved code readability and reduced merge conflicts when multiple team members worked on the same files, making the overall development process more efficient.
 
 ### **Kevin Korukonda**
 
