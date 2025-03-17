@@ -1,13 +1,16 @@
 #include "bananaController.h"
-#include "inputRecorder.h"
+
 #include <iostream>
+
 #include "common.h"
+#include "inputRecorder.h"
 
 BananaController::BananaController() : controllerState(0) {
   // Controller initialized
 }
 
-void BananaController::setInputRecorder(std::shared_ptr<InputRecorder> recorder) {
+void BananaController::setInputRecorder(
+    std::shared_ptr<InputRecorder> recorder) {
   inputRecorder = recorder;
 }
 
@@ -121,6 +124,4 @@ void BananaController::processEvent(const SDL_Event& event) {
   }
 }
 
-uint8_t BananaController::getState() const { 
-  return controllerState; 
-}
+uint8_t BananaController::getState() const { return controllerState; }

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+
 #include "sdl_wrapper.h"
 
 // Forward declaration

@@ -1,8 +1,8 @@
 #include <chrono>
 #include <iostream>
-#include <thread>
-#include <string>
 #include <memory>
+#include <string>
+#include <thread>
 
 #include "bananaConsole.h"
 #include "inputRecorder.h"
@@ -17,7 +17,8 @@ void printUsage(const char* programName) {
   std::cout << "Usage: " << programName << " <slug_file> [options]\n";
   std::cout << "Options:\n";
   std::cout << "  --record <output_file.mp4>    Record gameplay to MP4 video\n";
-  std::cout << "  --log-input <output_file.txt>  Record user inputs with timestamps\n";
+  std::cout << "  --log-input <output_file.txt>  Record user inputs with "
+               "timestamps\n";
 }
 
 int main(int argc, char* argv[]) {

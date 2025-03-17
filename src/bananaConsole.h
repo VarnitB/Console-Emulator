@@ -3,9 +3,9 @@
 #include <string>
 
 #include "bananaCPU.h"
-#include "bananaMemory.h"
 #include "bananaGPU.h"
 #include "bananaLogger.h"
+#include "bananaMemory.h"
 
 class BananaConsole {
  private:
@@ -13,6 +13,7 @@ class BananaConsole {
   BananaCPU cpu;
   BananaGPU gpu;
   BananaLogger logger;
+
  public:
   BananaMemory& useMemory() { return this->memory; }
   BananaCPU& useCPU() { return this->cpu; }
@@ -25,7 +26,7 @@ class BananaConsole {
     // Connect GPU to memory
     gpu.setMemory(&memory);
   }
-  
+
   // Add destructor to ensure proper shutdown
   ~BananaConsole() {
     // Nothing specific needed here as components handle their own cleanup
