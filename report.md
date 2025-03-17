@@ -105,6 +105,17 @@ Description of the issue/feature, approach taken, debugging process, and final s
 3. **Fixing Freezing**  
    The freezing issue occurred when the snake ate food, and the game would stop responding. After debugging, I identified that the placeFood function in bananaGPU.cpp was entering an infinite loop when trying to place food in a valid position. To fix this, I added a retry limit to the function and ensured that it exited gracefully if a valid position could not be found. I also improved the collision detection logic in bananaMemory.cpp to prevent the snake from colliding with itself or the boundaries, which could also cause the game to freeze. These changes ensured that the game continued running smoothly after the snake ate food.
 
+4. **Controller Input Fixes**  
+   Varnit and I worked together to fix the controller input issues in bananaController.cpp. Initially, certain keys, especially the "X" key, were not being recognized by the game. After investigating, we found that the processEvent function was not correctly mapping SDL key codes to the corresponding controller states. To fix this, we updated the key mapping logic to ensure that all keys, including "X," were properly handled.
+
+   Additionally, we noticed that the controller state was not being reset correctly when keys were released, which caused unpredictable behavior in the game. To address this, we modified the processEvent function to handle both SDL_KEYDOWN and SDL_KEYUP events. This ensured that the controller state accurately reflected the current state of the keys. After testing the changes extensively, we confirmed that all keys, including "X," worked as expected. This collaboration improved the responsiveness and reliability of the controller input.
+
+5. **Gaussian Blur**
+   To implement the Gaussian Blur feature, I made changes in bananaGPU.cpp and bananaGPU.h. The goal was to create a toggleable blur effect that could be activated by pressing the "Q" key. First, I added a blurEnabled boolean variable in bananaGPU.h to track whether the blur effect was active. I also implemented a toggleBlur function to toggle this variable and log the current state. This function was called in the processEvents method whenever the "Q" key was pressed.
+
+6. **Gaussian Blur Algorithm**
+   The Gaussian Blur algorithm was implemented in the applyGaussianBlur function in bananaGPU.cpp. I used a 5x5 Gaussian kernel to process the screen's pixel buffer. The algorithm applied the kernel to each pixel, calculating the weighted average of the surrounding pixels to create the blur effect. The processed pixels were stored in a temporary buffer and then copied back to the main pixel buffer. This ensured that the blur effect was applied dynamically during rendering.
+
 ### **Pranav Purathepparambil**
 
 **Detailed Account of My Contributions (One-Page Summary)**
@@ -137,19 +148,6 @@ Description of the issue/feature, approach taken, debugging process, and final s
 
 3. **Code Cleanup Prior to Submission**  
    I helped clean up the codebase to improve readability and maintainability. This involved refactoring functions across various classes, including `BananaCPU` and `BananaGPU`, to ensure consistent naming conventions and remove redundant logic. The challenge was to make sure that the cleanup did not introduce new bugs or alter existing functionality.
-
-### **Kevin Korukonda**
-
-1. **Controller Input Fixes**  
-   Varnit and I worked together to fix the controller input issues in bananaController.cpp. Initially, certain keys, especially the "X" key, were not being recognized by the game. After investigating, we found that the processEvent function was not correctly mapping SDL key codes to the corresponding controller states. To fix this, we updated the key mapping logic to ensure that all keys, including "X," were properly handled.
-
-   Additionally, we noticed that the controller state was not being reset correctly when keys were released, which caused unpredictable behavior in the game. To address this, we modified the processEvent function to handle both SDL_KEYDOWN and SDL_KEYUP events. This ensured that the controller state accurately reflected the current state of the keys. After testing the changes extensively, we confirmed that all keys, including "X," worked as expected. This collaboration improved the responsiveness and reliability of the controller input.
-
-2. **Gaussian Blur**
-   To implement the Gaussian Blur feature, I made changes in bananaGPU.cpp and bananaGPU.h. The goal was to create a toggleable blur effect that could be activated by pressing the "Q" key. First, I added a blurEnabled boolean variable in bananaGPU.h to track whether the blur effect was active. I also implemented a toggleBlur function to toggle this variable and log the current state. This function was called in the processEvents method whenever the "Q" key was pressed.
-
-3. **Gaussian Blur Algorithm**
-   The Gaussian Blur algorithm was implemented in the applyGaussianBlur function in bananaGPU.cpp. I used a 5x5 Gaussian kernel to process the screen's pixel buffer. The algorithm applied the kernel to each pixel, calculating the weighted average of the surrounding pixels to create the blur effect. The processed pixels were stored in a temporary buffer and then copied back to the main pixel buffer. This ensured that the blur effect was applied dynamically during rendering.
 
 ---
 
